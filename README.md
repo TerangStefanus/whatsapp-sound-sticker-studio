@@ -6,18 +6,38 @@ Aplikasi lokal untuk Windows dan macOS. Buat stiker bersuara dari video atau gam
 
 ## Unduh dan buka
 
-1. Unduh [Sound-Sticker-Studio.zip](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest) dari halaman rilis, lalu ekstrak seluruh isi ZIP.
-2. Klik dua kali **Start Studio.cmd** di Windows x64 atau **Start Studio.command** di Mac Apple Silicon maupun Intel. Kalau file di Mac kehilangan izin eksekusi setelah diekstrak, buka Terminal di folder hasil ekstrak, jalankan `chmod +x 'Start Studio.command'`, lalu buka lagi. Skrip peluncur tidak ditandatangani penerbit.
-3. Pembukaan pertama perlu internet jika ada dependensi yang belum terpasang. Peluncur memakai Node.js dan FFmpeg yang cocok, atau mengunduh versi yang sudah ditetapkan dan memeriksa checksum SHA-256. Paket npm dipasang sesuai lockfile dengan skrip pemasangan dinonaktifkan. File tersebut dipakai lagi saat Studio dibuka kembali.
-4. Peluncur akan membuka [Studio lokal](http://127.0.0.1:48761/). Biarkan jendela peluncur tetap terbuka selama memakai Studio. Tekan **Ctrl+C** di jendela itu untuk menghentikan server.
+Klik **[Unduh Sound-Sticker-Studio.zip](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest/download/Sound-Sticker-Studio.zip)**. Kalau GitHub menampilkan halaman 404, pastikan kamu sudah masuk ke akun yang punya akses ke repo privat ini. Dari [halaman rilis](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest), file yang dipilih di bagian **Assets** bernama **Sound-Sticker-Studio.zip**.
+
+### Windows (x64)
+
+1. Buka **File Explorer**, lalu pilih **Downloads** atau **Unduhan**.
+2. Klik kanan **Sound-Sticker-Studio.zip**. Pilih **Extract All…** atau **Ekstrak semua…**, lalu klik **Extract**. [Panduan ekstrak ZIP dari Microsoft](https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/zip-and-unzip-files)
+3. Buka folder hasil ekstrak, lalu buka folder **Sound-Sticker-Studio** jika masih ada satu folder lagi di dalamnya.
+4. Klik dua kali **Start Studio.cmd**. Kalau Windows menyembunyikan akhiran file, cari **Start Studio** dengan jenis **Windows Command Script**. Jendela hitam akan muncul dan menyiapkan aplikasi.
+5. Tunggu sampai Studio terbuka di browser. Untuk membuka tabnya sendiri, klik [Buka Studio](http://127.0.0.1:48761/).
+
+### Mac (Apple Silicon dan Intel)
+
+1. Buka **Finder**, lalu pilih **Downloads** atau **Unduhan**.
+2. Klik dua kali **Sound-Sticker-Studio.zip**. Finder membuat folder **Sound-Sticker-Studio**. Kalau folder itu sudah muncul setelah unduhan selesai, langsung buka foldernya.
+3. Di dalam folder, klik dua kali **Start Studio.command**. Terminal akan terbuka untuk menyiapkan aplikasi. Kamu tinggal tunggu.
+4. Setelah selesai, Studio terbuka di browser. Untuk membuka tabnya sendiri, klik [Buka Studio](http://127.0.0.1:48761/).
+
+<details>
+<summary>Kalau Mac menolak membuka peluncur</summary>
+
+- **Mac tidak bisa memverifikasi pengembang.** Peluncur belum ditandatangani penerbit. Kalau kamu yakin file ini diunduh langsung dari repo privat ini, buka **System Settings → Privacy & Security → Open Anyway**, lalu pilih **Open**. Opsi itu muncul setelah kamu mencoba membuka file. [Panduan Apple](https://support.apple.com/en-us/102445)
+- **Mac mengatakan izin untuk menjalankan file kurang.** Buka **Terminal** lewat Spotlight. Ketik `chmod +x` lalu tambahkan satu spasi. Seret **Start Studio.command** dari Finder ke jendela Terminal agar nama file terisi otomatis. Tekan **Enter**, kembali ke Finder, lalu klik dua kali peluncurnya.
+
+</details>
+
+### Setelah Studio terbuka
+
+Pembukaan pertama bisa butuh beberapa menit dan perlu internet untuk mengunduh komponen yang belum ada. Peluncur mengurus pemasangannya sendiri. Selama memakai Studio, biarkan jendela hitam di Windows atau Terminal di Mac tetap terbuka. Kalau ingin berhenti, tekan **Ctrl+C** di jendela itu. Untuk membuka lagi, klik dua kali peluncur yang sama.
 
 ### Pasang shortcut aplikasi
 
 Di Chrome atau Edge, pilih **Install Studio** jika tombolnya muncul, atau gunakan opsi pemasangan aplikasi di menu browser. Di Safari pada macOS Sonoma atau lebih baru, pilih **File → Add to Dock**. Shortcut ini memberi Studio ikon dan jendela sendiri. Setelah komputer dinyalakan ulang, jalankan peluncur untuk menghidupkan server lokal sebelum membuka shortcut.
-
-### Jalankan secara manual
-
-Gunakan Node.js 24 atau lebih baru, FFmpeg dengan `libwebp_anim` dan `libopus`, serta FFprobe. Jalankan `npm ci --ignore-scripts --no-audit --no-fund`, lalu `npm start`. Atur `STUDIO_FFMPEG_DIR` jika FFmpeg dan FFprobe berada di luar PATH. Di Windows, kamu juga bisa atur `NODE_EXE` jika Node.js berada di luar PATH.
 
 ## Buat dan kirim stiker
 
@@ -63,3 +83,12 @@ Antarmuka, alur konversi lokal, dan pembatasan pengiriman ke chat sendiri dituli
 Jalankan peluncur dengan `--test` atau gunakan `npm test` setelah pemasangan untuk menguji konversi offline, HTTP lokal, dan protobuf. Pengujian rilis v1.0.0 lulus di Windows, Mac Apple Silicon, dan Mac Intel. Pemutaran di WhatsApp perlu diperiksa setelah ponsel ditautkan dan pengiriman dikonfirmasi. [Hasil pengujian rilis](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/actions/runs/47967918130)
 
 Sumber unduhan dependensi peluncur tersedia di [Node.js](https://nodejs.org/download), [Gyan FFmpeg untuk Windows](https://github.com/GyanD/codexffmpeg/releases/tag/9.1), [Martin Riedl FFmpeg untuk macOS](https://ffmpeg.martin-riedl.de/), dan [registri npm](https://registry.npmjs.org/).
+
+<details>
+<summary>Pemasangan manual untuk pengembang</summary>
+
+Peluncur memakai Node.js dan FFmpeg yang cocok, atau mengunduh versi yang sudah ditetapkan dan memeriksa checksum SHA-256. Paket npm dipasang sesuai lockfile dengan skrip pemasangan dinonaktifkan.
+
+Untuk menjalankan dari kode sumber, gunakan Node.js 24 atau lebih baru, FFmpeg dengan `libwebp_anim` dan `libopus`, serta FFprobe. Dari folder proyek, jalankan `npm ci --ignore-scripts --no-audit --no-fund`, lalu `npm start`. Atur `STUDIO_FFMPEG_DIR` jika FFmpeg dan FFprobe berada di luar PATH. Di Windows, kamu juga bisa atur `NODE_EXE` jika Node.js berada di luar PATH.
+
+</details>

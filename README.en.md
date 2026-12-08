@@ -6,18 +6,38 @@ A local app for Windows and macOS. Turn a video or image into a sound sticker an
 
 ## Download and open
 
-1. Download `Sound-Sticker-Studio.zip` from the [releases page](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest), then extract the entire archive.
-2. Double-click **Start Studio.cmd** on Windows x64 or **Start Studio.command** on an Apple Silicon or Intel Mac. If the Mac launcher loses its executable permission during extraction, open Terminal in the extracted folder, run `chmod +x 'Start Studio.command'`, and try again. The launcher scripts are unsigned.
-3. The first launch needs internet if any dependencies are missing. The launcher reuses a compatible Node.js and FFmpeg or downloads pinned builds and checks their SHA-256 checksums. It installs npm packages from the lockfile with install scripts disabled. Later launches reuse those files.
-4. The launcher opens [Studio on your computer](http://127.0.0.1:48761/). Leave the launcher window open while using Studio. Press **Ctrl+C** there to stop the server.
+Click **[Download Sound-Sticker-Studio.zip](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest/download/Sound-Sticker-Studio.zip)**. If GitHub displays a 404 page, sign in with an account that has access to this private repository. On the [releases page](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest), the file under **Assets** is called **Sound-Sticker-Studio.zip**.
+
+### Windows (x64)
+
+1. Open **File Explorer**, then choose **Downloads**.
+2. Right-click **Sound-Sticker-Studio.zip**. Choose **Extract All…**, then click **Extract**. [Microsoft ZIP guide](https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/zip-and-unzip-files)
+3. Open the extracted folder. If you see another folder named **Sound-Sticker-Studio** inside, open it too.
+4. Double-click **Start Studio.cmd**. If Windows hides file extensions, look for **Start Studio** with the type **Windows Command Script**. A black window opens and sets up the app.
+5. Wait for Studio to open in your browser. To open the tab yourself, click [Open Studio](http://127.0.0.1:48761/).
+
+### Mac (Apple Silicon and Intel)
+
+1. Open **Finder**, then choose **Downloads**.
+2. Double-click **Sound-Sticker-Studio.zip**. Finder creates a folder named **Sound-Sticker-Studio**. If that folder already appeared after the download, open it directly.
+3. Inside the folder, double-click **Start Studio.command**. Terminal opens to set up the app. You can leave it to finish.
+4. Studio opens in your browser when setup is done. To open the tab yourself, click [Open Studio](http://127.0.0.1:48761/).
+
+<details>
+<summary>If your Mac won't open the launcher</summary>
+
+- **Your Mac can't verify the developer.** The launcher is unsigned. If you're sure you downloaded the file directly from this private repository, go to **System Settings → Privacy & Security → Open Anyway**, then select **Open**. The option appears after you try opening the file. [Apple guide](https://support.apple.com/en-us/102445)
+- **Your Mac says you don't have permission to run the file.** Open **Terminal** via Spotlight. Type `chmod +x` followed by a space. Drag **Start Studio.command** from Finder into Terminal to fill in the file name. Press **Return**, go back to Finder, and double-click the launcher.
+
+</details>
+
+### After Studio opens
+
+The first launch may take a few minutes and needs internet to download missing components. The launcher handles setup for you. Keep the black window on Windows or Terminal on Mac open while using Studio. To stop it, press **Ctrl+C** in that window. To start again, double-click the same launcher.
 
 ### Install an app shortcut
 
 In Chrome or Edge, choose **Install Studio** if available, or use the browser's app installation menu. In Safari on macOS Sonoma or newer, choose **File → Add to Dock**. The shortcut gives Studio its own icon and window. After a restart, run the launcher to start the local server before opening the shortcut.
-
-### Run manually
-
-Use Node.js 24 or newer, FFmpeg with `libwebp_anim` and `libopus`, and FFprobe. Run `npm ci --ignore-scripts --no-audit --no-fund`, followed by `npm start`. Set `STUDIO_FFMPEG_DIR` if FFmpeg and FFprobe are outside PATH. On Windows, set `NODE_EXE` if Node.js is outside PATH.
 
 ## Create and send a sticker
 
@@ -63,3 +83,12 @@ The interface, local conversion workflow, and self-chat sending guard were writt
 Run the launcher with `--test` or use `npm test` after setup to check offline conversion, local HTTP, and protobuf serialization. The v1.0.0 tests passed on Windows, Apple Silicon, and Intel Mac. Check WhatsApp playback on your phone after linking and confirming a send. [Release test run](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/actions/runs/47967918130)
 
 Launcher dependencies come from [Node.js](https://nodejs.org/download), [Gyan FFmpeg for Windows](https://github.com/GyanD/codexffmpeg/releases/tag/9.1), [Martin Riedl FFmpeg builds for macOS](https://ffmpeg.martin-riedl.de/), and [the npm registry](https://registry.npmjs.org/).
+
+<details>
+<summary>Manual setup for developers</summary>
+
+The launcher reuses compatible Node.js and FFmpeg or downloads pinned builds and verifies their SHA-256 checksums. It installs npm packages from the lockfile with install scripts disabled.
+
+To run from source, use Node.js 24 or newer, FFmpeg with `libwebp_anim` and `libopus`, and FFprobe. From the project folder, run `npm ci --ignore-scripts --no-audit --no-fund`, followed by `npm start`. Set `STUDIO_FFMPEG_DIR` if FFmpeg and FFprobe are outside PATH. On Windows, set `NODE_EXE` if Node.js is outside PATH.
+
+</details>
