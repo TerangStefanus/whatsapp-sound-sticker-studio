@@ -17,6 +17,19 @@ Buka [halaman rilis](https://github.com/TerangStefanus/whatsapp-sound-sticker-st
 3. Buka folder hasil ekstrak, lalu klik dua kali ikon **Sound Sticker Studio**. Nama filenya **Sound Sticker Studio.exe**. Simpan file lain di folder yang sama supaya aplikasi bisa dibuka lagi.
 4. Kalau mau ikon di Desktop, klik kanan aplikasinya, lalu pilih **Show more options → Send to → Desktop (create shortcut)**.
 
+#### Kalau Studio tidak terbuka di Windows
+
+- **Sudah klik dua kali, tetapi jendelanya belum kelihatan:** tekan **Alt+Tab** dan cari **Sound Sticker Studio**. Kalau jendelanya sedang menyiapkan aplikasi, biarkan terbuka sampai selesai.
+- **Muncul “The Studio port is already in use”:** kalau kamu masih membuka Studio versi lama, selesaikan edit yang masih terbuka. Setelah itu, tutup jendela aplikasi atau launcher lama, lalu buka Studio lagi.
+- **Muncul “An Application Control policy has blocked this file”:** Windows memblokir EXE dari ZIP rilis. EXE ini belum punya tanda tangan penerbit. Biarkan pengaturan keamanan tetap aktif. Kalau ini PC kantor atau sekolah, minta bantuan pengelola perangkat. [Panduan Microsoft tentang Application Control](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/)
+
+**Pilihan lain jika EXE diblokir** adalah memakai Studio **versi browser** jika diizinkan oleh Windows.
+
+1. Unduh [Sound-Sticker-Studio.zip](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest/download/Sound-Sticker-Studio.zip).
+2. Klik kanan ZIP → **Extract All…** → **Extract**. Buka folder hasil ekstrak dan klik dua kali **Start Studio.cmd**.
+3. Tunggu sampai Studio terbuka di browser. Jika tabnya belum terbuka setelah launcher selesai menyiapkan aplikasi, buka [Studio lokal](http://127.0.0.1:48761/). Biarkan jendela launcher tetap terbuka selama memakai Studio.
+4. Jika Windows juga memblokir launcher, catat pesan yang muncul dan tanyakan ke pengelola perangkat.
+
 ### Mac (Apple Silicon dan Intel)
 
 1. Buka ** → About This Mac**. Jika tertulis **Chip Apple**, unduh [ZIP Mac Apple Silicon](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest/download/Sound-Sticker-Studio-Mac-Apple-Silicon.zip). Jika tertulis **Processor Intel**, unduh [ZIP Mac Intel](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest/download/Sound-Sticker-Studio-Mac-Intel.zip).

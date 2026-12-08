@@ -17,6 +17,19 @@ Open the [releases page](https://github.com/TerangStefanus/whatsapp-sound-sticke
 3. Open the extracted folder and double-click the **Sound Sticker Studio** icon. The file is named **Sound Sticker Studio.exe**. Keep the other files in the same folder so the app can open again.
 4. For a desktop shortcut, right-click the app and choose **Show more options → Send to → Desktop (create shortcut)**.
 
+#### If Studio does not open on Windows
+
+- **You double-clicked and can't see the window:** press **Alt+Tab** and look for **Sound Sticker Studio**. If it is still setting up, leave the window open until setup finishes.
+- **“The Studio port is already in use”:** if an older copy of Studio is open, finish any edits in that window. Then close its app or launcher window and try opening Studio again.
+- **“An Application Control policy has blocked this file”:** Windows blocked the EXE from the release ZIP. The EXE is unsigned. Keep your Windows security settings enabled. On a work or school PC, ask the device administrator for help. [Microsoft's Application Control guide](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/)
+
+**If the EXE is blocked**, you can use the **browser edition** if Windows allows its launcher.
+
+1. Download [Sound-Sticker-Studio.zip](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest/download/Sound-Sticker-Studio.zip).
+2. Right-click the ZIP → **Extract All…** → **Extract**. Open the extracted folder and double-click **Start Studio.cmd**.
+3. Wait for Studio to open in your browser. If a tab does not open after setup, visit [the local Studio](http://127.0.0.1:48761/). Keep the launcher window open while using Studio.
+4. If Windows also blocks the launcher, note the message and ask your device administrator for help.
+
 ### Mac (Apple Silicon and Intel)
 
 1. Open ** → About This Mac**. If it shows an Apple **Chip**, download the [Apple Silicon ZIP](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest/download/Sound-Sticker-Studio-Mac-Apple-Silicon.zip). If it shows an Intel **Processor**, download the [Intel Mac ZIP](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest/download/Sound-Sticker-Studio-Mac-Intel.zip).
