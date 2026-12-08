@@ -12,19 +12,24 @@ const root = dirname(fileURLToPath(import.meta.url))
 const runtime = join(root, '.runtime')
 const win = process.platform === 'win32'
 const ffNames = win ? ['ffmpeg.exe', 'ffprobe.exe'] : ['ffmpeg', 'ffprobe']
+function macArchives(build, ffmpegSha, ffprobeSha) {
+  const base = 'https://ffmpeg.martin-riedl.de/download/macos/' + build
+  return [
+    { url: base + '/ffmpeg.zip', sha: ffmpegSha },
+    { url: base + '/ffprobe.zip', sha: ffprobeSha }
+  ]
+}
 const ffReleases = {
-  'win32-x64': {
+  'win32-x64': [{
     url: 'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip',
     sha: 'b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd'
-  },
-  'darwin-arm64': {
-    url: 'https://github.com/vanloctech/ffmpeg-macos/releases/download/ffmpeg-2026.06.11/ffmpeg-macos-arm64.tar.gz',
-    sha: '26f5133f88d5ab1254cc03499acef42dae2dbc574dd26e0dade8c968420127e9'
-  },
-  'darwin-x64': {
-    url: 'https://github.com/vanloctech/ffmpeg-macos/releases/download/ffmpeg-2026.06.11/ffmpeg-macos-x64.tar.gz',
-    sha: '8317f17790749fd3502384201fd4d9d2a998ff9b8452d3b8b54b3b9af6a16e39'
-  }
+  }],
+  'darwin-arm64': macArchives('arm64/1795207104_9.1',
+    '1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1',
+    '6ef2df5f575042923a28537ab37adf936f28bf3e7b85de23a1447ed447ec1dbd'),
+  'darwin-x64': macArchives('amd64/1795212433_9.1',
+    '35b3d82cccc2c1d644d49d15f5e57eb913a08ef68f798042c90eecec62c51f1e',
+    '41ca7b7cba7992e33f1da3f1bf54db8ec103a4d387b1bfac3162062e8b1074ad')
 }
 const run = promisify(execFile)
 const exists = path => access(path).then(() => true, () => false)
@@ -51,11 +56,13 @@ async function toolDirectory(dir, depth = 0) {
 
 async function canConvert(paths) {
   try {
-    const [encoders] = await Promise.all([
+    const [encoders, decoders] = await Promise.all([
       run(paths[0], ['-hide_banner', '-encoders'], { windowsHide: true }),
+      run(paths[0], ['-hide_banner', '-decoders'], { windowsHide: true }),
       run(paths[1], ['-version'], { windowsHide: true })
     ])
-    return ['libwebp_anim', 'libopus'].every(codec => encoders.stdout.includes(codec))
+    return ['libwebp_anim', 'libopus'].every(codec => encoders.stdout.includes(codec)) &&
+      /^\s*V\S{5}\s+png\s/m.test(decoders.stdout)
   } catch {
     return false
   }
@@ -65,21 +72,23 @@ async function ffmpegSetup() {
   const system = await findTools()
   if (await canConvert(system)) return
   const key = process.platform + '-' + process.arch
-  const release = ffReleases[key]
-  if (!release) throw new Error('Install FFmpeg with libwebp_anim and libopus for this platform.')
-  const dest = join(runtime, 'ffmpeg-' + key)
+  const releases = ffReleases[key]
+  if (!releases) throw new Error('Install FFmpeg with libwebp_anim and libopus for this platform.')
+  const dest = join(runtime, 'ffmpeg-9.1-' + key)
   if (!(await exists(dest))) {
     console.log('Setting up FFmpeg for Studio. This is needed once.')
     const scratch = await mkdtemp(join(runtime, 'ffmpeg-setup-'))
     try {
-      const archive = join(scratch, basename(release.url))
-      await verifiedDownload(release, archive)
       const extracted = join(scratch, 'files')
       await mkdir(extracted)
-      await run(win ? 'tar.exe' : '/usr/bin/tar', ['-xf', archive, '-C', extracted], { windowsHide: true })
+      for (const release of releases) {
+        const archive = join(scratch, basename(release.url))
+        await verifiedDownload(release, archive)
+        await run(win ? 'tar.exe' : '/usr/bin/tar', ['-xf', archive, '-C', extracted], { windowsHide: true })
+      }
       const tools = await toolDirectory(extracted)
       if (!tools || !(await canConvert(ffNames.map(name => join(tools, name))))) {
-        throw new Error('This FFmpeg build cannot encode animated WebP and Opus.')
+        throw new Error('This FFmpeg build is missing PNG, animated WebP, or Opus support.')
       }
       await rename(extracted, dest)
     } finally {
