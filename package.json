@@ -1,6 +1,6 @@
 {
   "name": "whatsapp-sound-sticker-studio",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,10 +8,14 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "package:desktop": "node scripts/package-desktop.mjs"
   },
   "dependencies": {
     "@whiskeysockets/baileys": "7.1.1",
     "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1"
   }
 }

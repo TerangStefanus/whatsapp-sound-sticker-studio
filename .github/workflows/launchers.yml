@@ -15,13 +15,16 @@ jobs:
         include:
           - os: windows-2025
             platform: Windows
+            asset: Windows-x64
           - os: macos-15
             platform: macOS Apple Silicon
+            asset: Mac-Apple-Silicon
           - os: macos-15-intel
             platform: macOS Intel
+            asset: Mac-Intel
     name: ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - name: Test Windows launcher
@@ -36,3 +39,32 @@ jobs:
         env:
           STUDIO_FFMPEG_DIR: ${{ runner.temp }}/studio-ffmpeg-fixture
         run: ./"Start Studio.command" --test
+      - name: Install pinned build dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build and open the packaged Studio
+        env:
+          STUDIO_FFMPEG_DIR: ${{ runner.temp }}/studio-ffmpeg-fixture
+        run: npm run package:desktop -- --smoke
+      - name: Archive Windows app
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $bundle = Get-ChildItem dist -Directory | Select-Object -First 1
+          $exe = Join-Path $bundle.FullName 'Sound Sticker Studio.exe'
+          if (!(Test-Path -LiteralPath $exe)) { throw 'Windows executable is missing.' }
+          tar.exe -a -cf "dist/Sound-Sticker-Studio-Windows-x64.zip" -C dist $bundle.Name
+          exit $LASTEXITCODE
+      - name: Archive Mac app
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundle=(dist/*-darwin-*)
+          /usr/bin/ditto -c -k --sequesterRsrc --keepParent "${bundle[0]}" "dist/Sound-Sticker-Studio-${{ matrix.asset }}.zip"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/Sound-Sticker-Studio-${{ matrix.asset }}.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1

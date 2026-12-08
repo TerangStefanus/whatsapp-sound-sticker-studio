@@ -83,7 +83,7 @@ test('local HTTP workflow protects sending and renders without WhatsApp', { time
   const manifest = await fetch(studio + '/manifest.webmanifest')
   assert.match(manifest.headers.get('content-type'), /application\/manifest\+json/)
   assert.equal((await manifest.json()).display, 'standalone')
-  assert.equal((await fetch(studio + '/icon-512.png')).headers.get('content-type'), 'image/png')
+  assert.equal((await fetch(studio + '/studio-icon-512.png')).headers.get('content-type'), 'image/png')
   assert.equal((await fetch(studio + '/api/status')).status, 403)
   const local = { 'X-Studio-Token': bootstrap.token }
   const post = (name, data, origin = studio) => fetch(studio + '/api/' + name, {

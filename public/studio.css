@@ -13,10 +13,7 @@ button.primary:enabled:hover { background: #d0ffc3; }
 .top { min-height: 67px; padding: 12px max(22px, calc((100vw - 1110px) / 2)); border-bottom: 1px solid #2a3a31; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
 .header-actions { display: flex; align-items: center; gap: 8px; }
 .brand { display: flex; align-items: center; gap: 11px; }
-.logo { display: flex; justify-content: center; align-items: center; gap: 3px; width: 35px; height: 35px; border-radius: 9px; background: #baf3a7; }
-.logo i { background: #244432; width: 2px; height: 10px; border-radius: 2px; }
-.logo i:nth-child(even) { height: 16px; }
-.logo i:nth-child(3) { height: 23px; }
+.logo { display: block; width: 39px; height: 39px; }
 .status { display: flex; align-items: center; gap: 8px; padding: 5px 11px; border: 1px solid #33463a; border-radius: 24px; font-size: .77rem; white-space: nowrap; color: #bfd1c4; }
 .status i { width: 7px; height: 7px; border-radius: 50%; background: #83938b; }
 .status[data-phase="connected"] i { background: #a8ef9a; }

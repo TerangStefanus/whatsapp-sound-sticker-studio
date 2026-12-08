@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process'
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { analyze, convert, editSettings, inputFormat, inspect } from './media.mjs'
 import { SendError, WhatsApp } from './whatsapp.mjs'
@@ -23,7 +23,9 @@ const staticFiles = {
   '/studio.css': ['studio.css', 'text/css; charset=utf-8'],
   '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
   '/icon-192.png': ['icon-192.png', 'image/png'],
-  '/icon-512.png': ['icon-512.png', 'image/png']
+  '/icon-512.png': ['icon-512.png', 'image/png'],
+  '/studio-icon-192.png': ['studio-icon-192.png', 'image/png'],
+  '/studio-icon-512.png': ['studio-icon-512.png', 'image/png']
 }
 let project
 let working = false
@@ -228,10 +230,7 @@ async function shutdown() {
   server.close()
   while (working) await new Promise(resolveWait => setTimeout(resolveWait, 100))
   await Promise.allSettled([discard(), wa.disconnect()])
-  process.exitCode = 0
 }
-process.on('SIGINT', shutdown)
-process.on('SIGTERM', shutdown)
 function openStudio() {
   if (process.platform === 'win32') {
     execFile(join(process.env.SystemRoot || 'C:\\Windows', 'explorer.exe'), [origin], { windowsHide: true }, () => {})
@@ -239,23 +238,39 @@ function openStudio() {
   if (process.platform === 'darwin') execFile('/usr/bin/open', [origin], () => {})
 }
 
-server.on('error', async error => {
-  if (error.code === 'EADDRINUSE') {
-    if (process.argv.includes('--open')) {
+export async function startStudio({ reuse = false } = {}) {
+  try {
+    await new Promise((ready, failure) => {
+      server.once('error', failure)
+      server.listen(port, host, () => {
+        server.off('error', failure)
+        ready()
+      })
+    })
+    return { origin, close: shutdown }
+  } catch (error) {
+    if (error.code !== 'EADDRINUSE') throw new Error('The local Studio server could not start.')
+    if (reuse) {
       const current = await fetch(origin + '/api/health', { signal: AbortSignal.timeout(1500) })
-        .then(response => response.json()).catch(() => null)
-      if (current?.app === 'sound-sticker-studio') {
-        openStudio()
-        return
-      }
+        .then(response => response.ok ? response.json() : null).catch(() => null)
+      if (current?.app === 'sound-sticker-studio') return { origin }
     }
-    console.error('The Studio port is already in use. Open the existing Studio or close the app occupying that port.')
-  } else {
-    console.error('The local server could not start.')
+    throw new Error('The Studio port is already in use. Close the other local server and open Studio again.')
   }
-  process.exitCode = 1
-})
-server.listen(port, host, () => {
-  console.log('Sound Sticker Studio is running at ' + origin)
-  if (process.argv.includes('--open')) openStudio()
-})
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const open = process.argv.includes('--open')
+  try {
+    const studio = await startStudio({ reuse: open })
+    if (studio.close) {
+      process.on('SIGINT', studio.close)
+      process.on('SIGTERM', studio.close)
+      console.log('Sound Sticker Studio is running at ' + studio.origin)
+    }
+    if (open) openStudio()
+  } catch (error) {
+    console.error(error.message)
+    process.exitCode = 1
+  }
+}
