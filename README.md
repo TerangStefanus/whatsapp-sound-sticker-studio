@@ -8,7 +8,7 @@ Aplikasi lokal untuk Windows dan macOS. Buat stiker bersuara dari video atau gam
 
 ## Unduh dan buka
 
-Buka [halaman rilis](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest), lalu unduh ZIP yang sesuai dengan komputer kamu dari bagian **Assets**. Masuk ke GitHub dengan akun yang punya akses ke repo privat ini.
+Buka [halaman rilis](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest), lalu unduh ZIP yang sesuai dengan komputer kamu dari bagian **Assets**.
 
 ### Windows (x64)
 
@@ -39,7 +39,7 @@ Buka [halaman rilis](https://github.com/TerangStefanus/whatsapp-sound-sticker-st
 <details>
 <summary>Kalau Mac menolak membuka aplikasi</summary>
 
-Build ini belum dinotariskan Apple, jadi macOS mungkin meminta persetujuan sekali. Jika kamu yakin ZIP berasal dari repo privat ini, coba buka aplikasinya dahulu, lalu buka **System Settings → Privacy & Security → Open Anyway** dan pilih **Open**. [Panduan Apple](https://support.apple.com/en-us/102445)
+Build ini belum dinotariskan Apple, jadi macOS mungkin meminta persetujuan sekali. Jika kamu yakin ZIP berasal dari halaman rilis repo ini, coba buka aplikasinya dahulu, lalu buka **System Settings → Privacy & Security → Open Anyway** dan pilih **Open**. [Panduan Apple](https://support.apple.com/en-us/102445)
 
 </details>
 

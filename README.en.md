@@ -8,7 +8,7 @@ A local app for Windows and macOS. Turn a video or image into a sound sticker an
 
 ## Download and open
 
-Open the [releases page](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest) and choose the ZIP for your computer under **Assets**. Sign in with an account that has access to this private repository.
+Open the [releases page](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest) and choose the ZIP for your computer under **Assets**.
 
 ### Windows (x64)
 
@@ -39,7 +39,7 @@ Open the [releases page](https://github.com/TerangStefanus/whatsapp-sound-sticke
 <details>
 <summary>If your Mac won't open the app</summary>
 
-This build is not notarized by Apple, so macOS may require one-time approval. If you trust the ZIP you downloaded from this private repository, try opening the app, then use **System Settings → Privacy & Security → Open Anyway** and select **Open**. [Apple guide](https://support.apple.com/en-us/102445)
+This build is not notarized by Apple, so macOS may require one-time approval. If you trust the ZIP you downloaded from this repository's releases page, try opening the app, then use **System Settings → Privacy & Security → Open Anyway** and select **Open**. [Apple guide](https://support.apple.com/en-us/102445)
 
 </details>
 
