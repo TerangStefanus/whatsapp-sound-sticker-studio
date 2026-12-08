@@ -42,4 +42,4 @@ Local credentials and Signal session keys live outside the project, in `%LOCALAP
 
 Run the launcher with `--test` or run `npm test` after setup for offline conversion, local HTTP and protocol checks. GitHub Actions runs the launcher tests on Windows, Apple Silicon and Intel. The client playback check requires a paired phone and a confirmed send.
 
-Launcher downloads come from [Node.js](https://nodejs.org/download), [Gyan FFmpeg for Windows](https://github.com/GyanD/codexffmpeg/releases/tag/9.1), [the FFmpeg builds for macOS](https://github.com/vanloctech/ffmpeg-macos/releases/tag/ffmpeg-2026.06.11), and [the npm registry](https://registry.npmjs.org/).
+Launcher downloads come from [Node.js](https://nodejs.org/download), [Gyan FFmpeg for Windows](https://github.com/GyanD/codexffmpeg/releases/tag/9.1), [Martin Riedl FFmpeg builds for macOS](https://ffmpeg.martin-riedl.de/), and [the npm registry](https://registry.npmjs.org/).
