@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sound Sticker Studio</title>
+  <meta name="theme-color" content="#18231d">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/studio.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><strong>Sound Sticker Studio</strong></div>
+    <div class="header-actions">
+      <button class="quiet" id="install" hidden>Install Studio</button>
+      <span class="status" id="connection"><i></i><span>Offline</span></span>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro"><h1>Make a sound sticker.</h1><p>Crop a clip, preview its sound, and send it to your own WhatsApp chat.</p></div>
+    <div class="workspace">
+      <section class="card editor" aria-labelledby="source-title">
+        <div class="section-head"><h2 id="source-title">Source</h2><button id="clear" class="quiet" hidden>Clear source</button></div>
+        <div id="drop" class="drop">
+          <span class="upload-icon" aria-hidden="true">↑</span>
+          <strong>Drop media here</strong>
+          <small>MP4, MOV, WebM, GIF, PNG, JPEG, WebP or BMP</small>
+          <button id="browse">Choose file</button>
+          <input id="source-file" type="file" accept=".mp4,.mov,.webm,.gif,.png,.jpg,.jpeg,.webp,.bmp" hidden>
+        </div>
+
+        <div id="edit" hidden>
+          <div class="file-row"><strong id="file-name">Local source</strong><button id="replace" class="quiet">Replace file</button></div>
+          <div class="stage">
+            <div id="frame"><img id="poster" alt="Source frame"><div id="crop-box" aria-hidden="true"></div></div>
+          </div>
+          <div class="row crop-head"><h3>Crop</h3><button id="focus" class="quiet">Auto focus</button></div>
+          <div class="sliders">
+            <label>Horizontal <input id="x" type="range" min="0" max="1" step="0.001" value="0.5"></label>
+            <label>Vertical <input id="y" type="range" min="0" max="1" step="0.001" value="0.5"></label>
+            <label>Zoom <input id="zoom" type="range" min="1" max="4" step="0.01" value="1"></label>
+          </div>
+          <h3>Trim</h3>
+          <div class="trim">
+            <label>Start (seconds)<input id="start" type="number" min="0" step="0.01" value="0"></label>
+            <label>End (seconds)<input id="end" type="number" min="0.2" step="0.01" value="10"></label>
+            <output id="length"></output>
+          </div>
+          <p id="audio-note" class="muted"></p>
+          <label for="audio-file" id="audio-label" hidden>Choose a local audio file
+            <input id="audio-file" type="file" accept=".wav,.mp3,.ogg,.opus,.flac,.m4a,.aac">
+          </label>
+          <button class="primary render" id="render">Render preview</button>
+        </div>
+      </section>
+
+      <aside>
+        <section class="card">
+          <div class="section-head"><h2>Preview</h2><span id="spec" class="muted">512 × 512</span></div>
+          <div id="result-frame" class="result">
+            <span id="preview-empty">Your sticker preview will appear here.</span>
+            <img id="sticker" alt="Rendered sound sticker" hidden>
+          </div>
+          <p id="result-info" class="muted" hidden></p>
+          <audio id="sound" controls preload="metadata" aria-label="Sticker sound preview" hidden></audio>
+        </section>
+        <section class="card account">
+          <h2>WhatsApp</h2>
+          <p class="muted" id="account-detail">Connect to send to Message Yourself.</p>
+          <div class="controls">
+            <button id="connect">Connect</button>
+            <button id="disconnect" class="quiet" hidden>Disconnect</button>
+            <button id="delete" class="quiet">Delete session</button>
+          </div>
+          <div id="qr-panel" hidden>
+            <img id="qr" alt="WhatsApp linked-device QR code">
+            <p>On your phone, open <strong>Linked devices → Link a device</strong> and scan this fresh code.</p>
+            <button id="enlarge-qr">Enlarge QR</button>
+          </div>
+          <button class="primary send" id="send" disabled>Send to Message Yourself</button>
+        </section>
+      </aside>
+    </div>
+    <p id="notice" role="status"></p>
+  </main>
+
+  <dialog id="qr-dialog" aria-labelledby="qr-title">
+    <div class="section-head"><h2 id="qr-title">Link this device</h2><button id="close-qr">Close</button></div>
+    <img id="qr-large" alt="Enlarged WhatsApp linked-device QR code">
+    <p>Scan with WhatsApp from <strong>Linked devices → Link a device</strong>.</p>
+  </dialog>
+
+  <dialog id="confirmation">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <div class="controls">
+      <button id="cancel" autofocus>Cancel</button>
+      <button id="accept" class="primary"></button>
+    </div>
+  </dialog>
+</body>
+</html>

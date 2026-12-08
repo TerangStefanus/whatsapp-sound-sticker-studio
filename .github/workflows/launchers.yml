@@ -1,0 +1,38 @@
+name: Verify desktop launchers
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            platform: Windows
+          - os: macos-15
+            platform: macOS Apple Silicon
+          - os: macos-15-intel
+            platform: macOS Intel
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - name: Test Windows launcher
+        if: runner.os == 'Windows'
+        shell: cmd
+        env:
+          STUDIO_FFMPEG_DIR: ${{ runner.temp }}/studio-ffmpeg-fixture
+        run: call "Start Studio.cmd" --test
+      - name: Test macOS launcher
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          STUDIO_FFMPEG_DIR: ${{ runner.temp }}/studio-ffmpeg-fixture
+        run: ./"Start Studio.command" --test

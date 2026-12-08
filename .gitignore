@@ -1,0 +1,5 @@
+node_modules/
+.audit-work/
+.runtime/
+auth/
+*.log
