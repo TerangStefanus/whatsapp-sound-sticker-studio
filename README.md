@@ -1,5 +1,7 @@
 # Sound Sticker Studio
 
+**Bahasa Indonesia** · [English](README.en.md)
+
 Aplikasi lokal untuk Windows dan macOS. Buat stiker bersuara dari video atau gambar, lalu kirim sebagai satu stiker WhatsApp ke chat **Message Yourself** milikmu.
 
 ## Unduh dan buka
@@ -45,6 +47,12 @@ QR, crop, dan konversi diproses di komputer kamu. Studio mengirim stiker dan aud
 Server Studio hanya mendengarkan di `127.0.0.1:48761`. Studio memeriksa asal permintaan, header Host, dan token sesi server untuk permintaan sensitif.
 
 File pemrosesan berada di folder sementara sistem operasi. Studio menghapusnya saat kamu mengosongkan atau mengganti sumber, atau saat server dihentikan secara normal. Jika proses dihentikan paksa, folder sementara dengan nama `sound-sticker-*` bisa tertinggal.
+
+## Referensi dan atribusi
+
+Studio mempelajari format stiker bersuara dari dua repo referensi dan satu diskusi Baileys. Dari `alkhrzmy/wa-sound-sticker`, Studio mengikuti cara mencocokkan audio dengan WebP lewat EXIF. Dari `raditted/whatsapp-sound-sticker`, Studio mengikuti konversi Opus dua tahap. Diskusi Baileys #2932 menjadi rujukan struktur pesan native pada field protobuf `134`. [alkhrzmy/wa-sound-sticker](https://github.com/alkhrzmy/wa-sound-sticker) · [raditted/whatsapp-sound-sticker](https://github.com/raditted/whatsapp-sound-sticker) · [Baileys #2932](https://github.com/WhiskeySockets/Baileys/issues/2932)
+
+Antarmuka, alur konversi lokal, dan pembatasan pengiriman ke chat sendiri ditulis untuk Studio ini. Kedua repo rujukan tidak dipasang sebagai dependensi, dan skrip pemasangannya tidak dijalankan oleh Studio. Studio memakai Baileys dan FFmpeg sebagai dependensi pihak ketiga. Studio adalah proyek independen tanpa afiliasi dengan WhatsApp atau Meta.
 
 ## Protokol dan audit dependensi
 
