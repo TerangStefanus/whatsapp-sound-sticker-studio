@@ -91,7 +91,7 @@ async function packageApp() {
       dir: appDir, out, overwrite: true, prune: false, asar: false,
       name: desktopName, appBundleId: 'studio.soundsticker.desktop', appVersion: version,
       electronVersion, platform, arch: process.arch, icon,
-      ...(windows ? { win32metadata: { ProductName: desktopName, FileDescription: desktopName } } :
+      ...(windows ? { win32metadata: { CompanyName: 'Sound Sticker Studio', ProductName: desktopName, FileDescription: desktopName } } :
         { appCategoryType: 'public.app-category.video' })
     })
     for (const file of ['README.md', 'README.en.md']) await cp(join(root, file), join(packagedDir, file))
