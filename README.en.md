@@ -4,13 +4,20 @@
 
 <img src="public/studio-icon-192.png" alt="Sound Sticker Studio icon" width="96">
 
-A local app for Windows and macOS. Turn a video or image into a sound sticker and send it as one native WhatsApp sticker to your own **Message Yourself** chat.
+A local app for Windows and macOS, with a preview APK for Android. Turn a video or image into a sound sticker and send it as one native WhatsApp sticker to your own **Message Yourself** chat.
 
 ## Download and open
 
-Open the [releases page](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest) and choose the ZIP for your computer under **Assets**.
+Open the [desktop releases page](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest) and choose the ZIP for your computer under **Assets**. To test the latest changes, open the [desktop build results](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/actions/workflows/launchers.yml?query=branch%3Aandroid-rust-preview), choose a successful run, and download the ZIP for your computer under **Artifacts** while it is available.
 
-### Android (Termux prototype)
+### Android (preview APK)
+
+If you have access to the [Android draft release](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/tag/untagged-27a210e1ad62f6ce44df), download the **ARM64** APK under **Assets**, open the file on your phone, and install it. Open Studio from its app icon. The APK uses Android's file picker and processes videos on the phone.
+
+In the WhatsApp panel, Indonesian mobile numbers beginning with `08` or `8` automatically use `+62`. Tap **Get linking code**, then enter the code in **WhatsApp → Linked devices → Link a device → Link with phone number instead**. The APK stores its linked-device session on your phone and tries to reconnect when reopened.
+
+<details>
+<summary>Alternative Android setup for testing with Termux</summary>
 
 Studio runs on your Android phone and opens in its browser. First-time setup needs internet access for Node.js, FFmpeg, and the Studio dependencies. WhatsApp linking and sticker playback still need an on-device test.
 
@@ -31,6 +38,8 @@ Studio runs on your Android phone and opens in its browser. First-time setup nee
 Run the `bash` line again to reopen Studio. Press **Ctrl+C** in Termux to stop it. The launcher opens a local address with a temporary access key, so use it to start each new session. You can delete Studio's local session from the **WhatsApp** panel and revoke the linked device in WhatsApp.
 
 If FFmpeg reports `CANNOT LINK EXECUTABLE` or `cannot locate symbol`, run `pkg upgrade` in Termux and wait for it to finish. Check `ffmpeg -version`. If it prints the version, run the Studio launcher again. [Termux library troubleshooting](https://github.com/termux/termux-packages/wiki/Termux-execution-environment#dynamic-library-linking-errors)
+
+</details>
 
 ### Windows (x64)
 
@@ -73,13 +82,17 @@ Studio opens in its own window. It automatically downloads the video tools on th
 ## Create and send a sticker
 
 1. Drop a file into Studio. It accepts MP4, MOV, WebM, GIF, PNG, JPEG, still WebP, and BMP. Use a video or GIF for a moving source.
-2. Studio suggests a square crop based on edges and motion. Move the crop directly in the preview or use the position and zoom controls. Choose **Auto focus** to recalculate the crop for the selected time range.
+2. Studio suggests a square crop based on edges and motion. Drag the square to reposition it, or drag any of its four small corner handles to resize it. The position and zoom controls are also available below the image. Choose **Auto focus** to recalculate the crop.
 3. Enter the start and end times, then click **Render preview**. Studio uses the original audio from the selected video segment. For a still image or silent source, add a WAV, MP3, Ogg/Opus, FLAC, M4A, or AAC file. Added audio plays from the beginning. Studio fills any remaining time with silence.
-4. Check the animation and listen to the preview. Studio limits clips to 10 seconds and each attachment to 950,000 bytes. It may lower frame rate or image quality to fit.
+4. Wait for the sticker to appear in **Preview**, then check the animation and listen to the audio before sending. Studio limits clips to 10 seconds and each attachment to 950,000 bytes. It may lower frame rate or image quality to fit.
 5. Click **Connect**. On your phone, go to **WhatsApp → Linked devices → Link a device** and scan the QR in Studio. Choose **Enlarge QR** for a larger code. If it expires, click **Connect** again.
 6. Click **Send to Message Yourself**, then confirm with **Send sound sticker**. Studio uses the linked account to select the destination. Open your own chat and tap the sticker to check playback.
 
 **Disconnect** closes the connection and keeps the session on this computer. **Delete session** disconnects and removes the local credentials and session backups. To revoke the device from your account as well, remove Studio in **Linked devices** on your phone.
+
+## Support Studio
+
+A voluntary support page on Trakteer is planned. Ideas for the support unit include **Coffee**, **Donut**, **Milk Tea**, or **A Meal**. The link will be added once the creator page is ready. All Studio features remain free to use. [How Trakteer units work](https://help.trakteer.id/help-center/articles/1/4/apa-itu-unit-trakteer)
 
 ## WhatsApp privacy and account safety
 

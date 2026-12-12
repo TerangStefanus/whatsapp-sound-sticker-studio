@@ -4,13 +4,20 @@
 
 <img src="public/studio-icon-192.png" alt="Ikon Sound Sticker Studio" width="96">
 
-Aplikasi lokal untuk Windows dan macOS. Buat stiker bersuara dari video atau gambar, lalu kirim sebagai satu stiker WhatsApp ke chat **Message Yourself** milikmu.
+Aplikasi lokal untuk Windows dan macOS, dengan APK pratinjau untuk Android. Buat stiker bersuara dari video atau gambar, lalu kirim sebagai satu stiker WhatsApp ke chat **Message Yourself** milikmu.
 
 ## Unduh dan buka
 
-Buka [halaman rilis](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest), lalu unduh ZIP yang sesuai dengan komputer kamu dari bagian **Assets**.
+Buka [halaman rilis desktop](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest), lalu unduh ZIP untuk Windows atau Mac dari bagian **Assets**. Untuk menguji perubahan terbaru, buka [hasil build desktop](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/actions/workflows/launchers.yml?query=branch%3Aandroid-rust-preview), pilih proses yang lulus, lalu unduh ZIP yang sesuai dari bagian **Artifacts** selagi tersedia.
 
-### Android (prototipe Termux)
+### Android (APK pratinjau)
+
+Jika kamu punya akses ke [draft rilis Android](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/tag/untagged-27a210e1ad62f6ce44df), unduh APK **ARM64** dari **Assets**, buka file di HP, lalu instal. Setelah itu, buka Studio dari ikon aplikasi. APK memakai pemilih file Android dan memproses video di HP.
+
+Di bagian WhatsApp, nomor Indonesia yang dimulai dengan `08` atau `8` otomatis memakai kode `+62`. Ketuk **Get linking code**, lalu masukkan kodenya di **WhatsApp → Perangkat tertaut → Tautkan perangkat → Tautkan dengan nomor telepon**. APK menyimpan sesi perangkat tertaut di HP dan mencoba menyambung lagi saat dibuka.
+
+<details>
+<summary>Alternatif Android untuk pengujian dengan Termux</summary>
 
 Studio berjalan di HP Android dan terbuka di browser HP. Penyiapan pertama perlu internet untuk memasang Node.js, FFmpeg, dan dependensi Studio. Penautan dan pemutaran stiker di WhatsApp pada HP masih perlu diuji.
 
@@ -31,6 +38,8 @@ Studio berjalan di HP Android dan terbuka di browser HP. Penyiapan pertama perlu
 Untuk membuka lagi, jalankan baris `bash` di atas dari Termux. Untuk berhenti, tekan **Ctrl+C** di Termux. Studio membuka alamat lokal dengan kunci akses sementara, jadi buka dari launcher setiap memulai sesi baru. Kamu bisa menghapus sesi Studio dari panel **WhatsApp** dan mencabut perangkat tertaut dari WhatsApp.
 
 Kalau FFmpeg menampilkan `CANNOT LINK EXECUTABLE` atau `cannot locate symbol`, jalankan `pkg upgrade` di Termux. Tunggu sampai selesai, lalu cek `ffmpeg -version`. Kalau nomor versinya muncul, jalankan lagi launcher Studio. [Panduan pustaka Termux](https://github.com/termux/termux-packages/wiki/Termux-execution-environment#dynamic-library-linking-errors)
+
+</details>
 
 ### Windows (x64)
 
@@ -73,13 +82,17 @@ Studio terbuka di jendela sendiri. Jika alat video belum ada, Studio mengunduhny
 ## Buat dan kirim stiker
 
 1. Seret file ke Studio. Format yang didukung meliputi MP4, MOV, WebM, GIF, PNG, JPEG, WebP diam, dan BMP. Gunakan video atau GIF jika ingin sumber yang bergerak.
-2. Studio menyarankan potongan persegi berdasarkan tepi dan gerakan dalam gambar. Geser posisi potongan langsung di pratinjau atau lewat pengaturan posisi dan zoom. Klik **Auto focus** untuk menghitung ulang potongan dari rentang video yang dipilih.
+2. Studio menyarankan potongan persegi berdasarkan tepi dan gerakan dalam gambar. Seret kotaknya untuk menggeser posisi, atau seret salah satu dari empat titik kecil di sudut untuk mengubah ukuran. Pengaturan posisi dan zoom juga tersedia di bawah gambar. Klik **Auto focus** untuk menghitung ulang potongan.
 3. Masukkan waktu mulai dan akhir, lalu klik **Render preview**. Studio memakai suara asli dari potongan video. Untuk gambar atau sumber tanpa suara, tambahkan file WAV, MP3, Ogg/Opus, FLAC, M4A, atau AAC. Audio tambahan diputar dari awal. Jika durasinya lebih pendek, Studio mengisi sisanya dengan bagian hening.
-4. Cek animasi dan dengarkan pratinjaunya. Studio membatasi klip hingga 10 detik dan setiap lampiran hingga 950.000 byte. Studio dapat menurunkan jumlah frame per detik atau kualitas gambar agar muat.
+4. Tunggu sampai gambar stiker muncul di panel **Preview**. Cek animasi dan dengarkan suaranya sebelum mengirim. Studio membatasi klip hingga 10 detik dan setiap lampiran hingga 950.000 byte. Studio dapat menurunkan jumlah frame per detik atau kualitas gambar agar muat.
 5. Klik **Connect**. Di ponsel, buka **WhatsApp → Perangkat tertaut → Tautkan perangkat**, lalu pindai QR dari Studio. Pilih **Enlarge QR** untuk memperbesar kode. Kalau QR kedaluwarsa, klik **Connect** lagi.
 6. Klik **Send to Message Yourself**, lalu konfirmasi dengan **Send sound sticker**. Studio memakai akun yang baru ditautkan untuk menentukan chat tujuan. Buka chat sendiri di WhatsApp dan ketuk stiker untuk memastikan suaranya bisa diputar.
 
 **Disconnect** memutus koneksi dan menyimpan sesi di komputer untuk dipakai kembali. **Delete session** memutus koneksi serta menghapus kredensial dan cadangan sesi lokal. Kalau kamu juga ingin mencabut akses dari sisi akun, hapus Studio dari daftar **Perangkat tertaut** di WhatsApp.
+
+## Dukung Studio
+
+Kami sedang menyiapkan halaman dukungan sukarela di Trakteer. Ide nama unitnya antara lain **Kopi**, **Donat**, **Milk Tea**, atau **Makan Besar**. Tautannya akan dicantumkan setelah halaman kreator siap. Semua fitur Studio tetap bisa dipakai gratis. [Cara kerja unit Trakteer](https://help.trakteer.id/help-center/articles/1/4/apa-itu-unit-trakteer)
 
 ## Privasi dan keamanan akun WhatsApp
 

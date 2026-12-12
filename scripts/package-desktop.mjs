@@ -104,9 +104,13 @@ async function packageApp() {
       await run('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle])
     }
     if (process.argv.includes('--smoke')) {
+      const [ffmpeg] = await findTools()
+      const fixture = join(scratch, 'preview.mp4')
+      await run(ffmpeg, ['-nostdin', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=160x120:rate=15:duration=2',
+        '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000:duration=2', '-c:v', 'libx264', '-c:a', 'aac', fixture])
       const smoke = await run(executable, ['--desktop-smoke'], {
         cwd: packagedDir, timeout: 180_000, windowsHide: true,
-        env: { ...process.env, STUDIO_TEST_PORT: '48763' }
+        env: { ...process.env, STUDIO_TEST_PORT: '48763', STUDIO_DESKTOP_FIXTURE: fixture }
       })
       if (!smoke.stdout.includes('Desktop window, local server and native WhatsApp codec verified.')) {
         throw new Error('Desktop app exited before the editor was verified.')
