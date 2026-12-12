@@ -1,9 +1,44 @@
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 
 export const SIZE = 512
 export const BYTE_LIMIT = 950_000
 export const MAX_SECONDS = 10
 export const digest = bytes => createHash('sha256').update(bytes).digest()
+
+let rust
+try {
+  const module = new WebAssembly.Module(readFileSync(new URL('./studio-media.wasm', import.meta.url)))
+  rust = new WebAssembly.Instance(module).exports
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error
+}
+
+const validationErrors = [null, 'Sticker media exceeds 950 KB.', 'Invalid WebP container.',
+  'Truncated WebP header.', 'Truncated WebP chunk.', 'Invalid sound sticker metadata.',
+  'Invalid animation frame.', 'Animation frame has no duration.', 'Animation exceeds the duration limit.',
+  'Invalid Ogg audio.', 'Expected 48 kHz mono Ogg Opus.']
+
+function validateInRust(webp, audio) {
+  if (webp.length > BYTE_LIMIT || audio.length > BYTE_LIMIT) throw new Error(validationErrors[1])
+  const exif = soundExif(audio)
+  const length = webp.length + audio.length + exif.length
+  const pointer = rust.studio_alloc(length)
+  if (!pointer) throw new Error('Could not allocate sticker validation memory.')
+  try {
+    const input = new Uint8Array(rust.memory.buffer, pointer, length)
+    input.set(webp)
+    input.set(audio, webp.length)
+    input.set(exif, webp.length + audio.length)
+    const result = rust.studio_validate(pointer, webp.length, audio.length, exif.length)
+    const milliseconds = Number(result >> 32n)
+    const frames = Number(result & 0xffffffffn)
+    if (!milliseconds) throw new Error(validationErrors[frames] || 'Invalid sound sticker.')
+    return { milliseconds, frames }
+  } finally {
+    rust.studio_free(pointer, length)
+  }
+}
 
 function riffChunk(name, payload) {
   const header = Buffer.alloc(8)
@@ -80,6 +115,7 @@ export function withStickerMetadata(webp, audio, seconds) {
 }
 
 export function validateSticker(webp, audio) {
+  if (rust) return validateInRust(webp, audio)
   if (webp.length > BYTE_LIMIT || audio.length > BYTE_LIMIT) throw new Error('Sticker media exceeds 950 KB.')
   const chunks = readChunks(webp)
   const feature = chunks[0]?.[1]

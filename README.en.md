@@ -10,6 +10,28 @@ A local app for Windows and macOS. Turn a video or image into a sound sticker an
 
 Open the [releases page](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest) and choose the ZIP for your computer under **Assets**.
 
+### Android (Termux prototype)
+
+Studio runs on your Android phone and opens in its browser. First-time setup needs internet access for Node.js, FFmpeg, and the Studio dependencies. WhatsApp linking and sticker playback still need an on-device test.
+
+1. Install [Termux from F-Droid](https://f-droid.org/packages/com.termux/) and open it. Save `Sound-Sticker-Studio-Android-Preview.zip` to your phone's **Download** folder.
+2. Paste these commands into Termux. When Android prompts you, allow Termux to read the ZIP from **Download**.
+
+   ```sh
+   termux-setup-storage
+   pkg install unzip
+   unzip "$HOME/storage/downloads/Sound-Sticker-Studio-Android-Preview.zip" -d "$HOME/sound-sticker-studio"
+   bash "$HOME/sound-sticker-studio/Start Studio Android.sh"
+   ```
+
+3. Leave Termux running. When the browser opens, choose a video from your gallery and tap **Render preview**. Play the sound before linking your account.
+4. Enter your WhatsApp number with the country code in Studio and tap **Get linking code**. Switch to WhatsApp → **Linked devices** → **Link a device** → **Link with phone number instead** and enter the code from Studio. Use it only for a session you started yourself.
+5. Return to Studio. Once it shows **Connected**, tap **Send to Message Yourself** and confirm. Open your own chat and tap the sticker to check playback.
+
+Run the `bash` line again to reopen Studio. Press **Ctrl+C** in Termux to stop it. The launcher opens a local address with a temporary access key, so use it to start each new session. You can delete Studio's local session from the **WhatsApp** panel and revoke the linked device in WhatsApp.
+
+If FFmpeg reports `CANNOT LINK EXECUTABLE` or `cannot locate symbol`, run `pkg upgrade` in Termux and wait for it to finish. Check `ffmpeg -version`. If it prints the version, run the Studio launcher again. [Termux library troubleshooting](https://github.com/termux/termux-packages/wiki/Termux-execution-environment#dynamic-library-linking-errors)
+
 ### Windows (x64)
 
 1. Download the [Windows ZIP](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest/download/Sound-Sticker-Studio-Windows-x64.zip).

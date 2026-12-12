@@ -11,6 +11,13 @@ export function selfJid(value) {
   return match ? match[1] + '@' + match[2] : undefined
 }
 
+export function pairingNumber(value) {
+  if (typeof value !== 'string' || !/^\+?[1-9]\d{6,14}$/.test(value.trim())) {
+    throw new Error('Enter your number with the country code, for example +6281234567890.')
+  }
+  return value.trim().replace(/^\+/, '')
+}
+
 function wireFields(bytes) {
   let offset = 0
   const fields = []
@@ -116,10 +123,10 @@ export class WhatsApp {
   }
 
   status() {
-    return { phase: this.phase, qr: this.qr ?? null, reason: this.reason ?? null }
+    return { phase: this.phase, qr: this.qr ?? null, code: this.code ?? null, reason: this.reason ?? null }
   }
 
-  async connect(restarting = false) {
+  async connect({ restarting = false, phone } = {}) {
     if (this.socket || this.phase === 'connecting') return
     const generation = ++this.generation
     this.phase = 'connecting'
@@ -130,6 +137,8 @@ export class WhatsApp {
       await mkdir(this.authDir, { recursive: true, mode: 0o700 })
       const auth = await wa.useMultiFileAuthState(this.authDir)
       if (generation !== this.generation) return
+      let linkNumber = auth.state.creds.me?.id ? undefined : phone
+      let requestingCode = false
       const pending = new Set()
       const save = operation => {
         if (generation !== this.generation) return Promise.resolve()
@@ -167,6 +176,8 @@ export class WhatsApp {
       this.socket = socket
       this.creds = auth.state.creds
       socket.ev.on('creds.update', () => {
+        if (phone && !auth.state.creds.account) return
+        if (phone) delete auth.state.creds.pairingCode
         void save(auth.saveCreds).catch(() => {
           if (socket !== this.socket) return
           void this.disconnect().then(() => { this.phase = 'error' })
@@ -174,7 +185,21 @@ export class WhatsApp {
       })
       socket.ev.on('connection.update', update => {
         if (socket !== this.socket) return
-        if (update.qr) {
+        if (update.qr && linkNumber && !requestingCode) {
+          requestingCode = true
+          this.phase = 'requesting-code'
+          void socket.requestPairingCode(linkNumber).then(code => {
+            linkNumber = undefined
+            if (socket !== this.socket || this.phase !== 'requesting-code') return
+            this.code = code
+            this.phase = 'code'
+          }).catch(async () => {
+            linkNumber = undefined
+            if (socket !== this.socket) return
+            await this.disconnect()
+            if (this.generation === generation + 1) this.phase = 'error'
+          })
+        } else if (update.qr && !requestingCode) {
           const value = update.qr
           this.qrValue = value
           this.qr = null
@@ -184,23 +209,23 @@ export class WhatsApp {
           }).catch(() => { void this.disconnect().then(() => { this.phase = 'error' }) })
         }
         if (update.isNewLogin) {
-          this.qr = this.qrValue = null
+          this.qr = this.qrValue = this.code = null
           this.phase = 'pairing'
         }
         if (update.connection === 'open') {
-          this.qr = this.qrValue = null
+          this.qr = this.qrValue = this.code = null
           this.phase = this.destination() ? 'connected' : 'error'
           if (this.phase === 'error') void this.disconnect().then(() => { this.phase = 'error' })
         }
         if (update.connection === 'close') {
           const code = update.lastDisconnect?.error?.output?.statusCode
-          this.socket = this.qr = this.qrValue = null
+          this.socket = this.qr = this.qrValue = this.code = this.creds = null
           this.phase = 'offline'
           this.closing = (async () => {
             await Promise.allSettled(pending)
             if (generation !== this.generation || this.socket) return
             if (code === wa.DisconnectReason.restartRequired && !restarting) {
-              await this.connect(true).catch(() => {})
+              await this.connect({ restarting: true }).catch(() => {})
             } else {
               this.phase = code === wa.DisconnectReason.loggedOut ? 'signed-out' : 'offline'
               this.reason = [401, 403, 405, 408, 411, 428, 440, 500, 503, 515].includes(code) ? code : null
@@ -222,7 +247,7 @@ export class WhatsApp {
   async disconnect() {
     this.generation++
     const socket = this.socket
-    this.socket = this.qr = this.qrValue = this.creds = null
+    this.socket = this.qr = this.qrValue = this.code = this.creds = null
     this.phase = 'offline'
     await socket?.end(undefined)
     await this.closing

@@ -10,6 +10,28 @@ Aplikasi lokal untuk Windows dan macOS. Buat stiker bersuara dari video atau gam
 
 Buka [halaman rilis](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest), lalu unduh ZIP yang sesuai dengan komputer kamu dari bagian **Assets**.
 
+### Android (prototipe Termux)
+
+Studio berjalan di HP Android dan terbuka di browser HP. Penyiapan pertama perlu internet untuk memasang Node.js, FFmpeg, dan dependensi Studio. Penautan dan pemutaran stiker di WhatsApp pada HP masih perlu diuji.
+
+1. Pasang [Termux dari F-Droid](https://f-droid.org/packages/com.termux/), lalu buka Termux. Simpan `Sound-Sticker-Studio-Android-Preview.zip` di folder **Download** HP.
+2. Tempel perintah berikut ke Termux. Saat Android meminta izin, izinkan Termux membaca ZIP dari folder **Download**.
+
+   ```sh
+   termux-setup-storage
+   pkg install unzip
+   unzip "$HOME/storage/downloads/Sound-Sticker-Studio-Android-Preview.zip" -d "$HOME/sound-sticker-studio"
+   bash "$HOME/sound-sticker-studio/Start Studio Android.sh"
+   ```
+
+3. Biarkan Termux tetap berjalan. Setelah browser terbuka, pilih video dari galeri dan klik **Render preview**. Putar suaranya sebelum menautkan akun.
+4. Masukkan nomor WhatsApp dengan kode negara di panel **WhatsApp**, lalu ketuk **Get linking code**. Pindah ke WhatsApp → **Perangkat tertaut** → **Tautkan perangkat** → opsi **tautkan dengan nomor telepon**, lalu masukkan kode dari Studio. Gunakan kode itu hanya untuk sesi yang kamu mulai sendiri.
+5. Kembali ke Studio. Begitu statusnya **Connected**, pilih **Send to Message Yourself** dan konfirmasi. Buka chat dengan diri sendiri dan ketuk stikernya untuk mengecek suara.
+
+Untuk membuka lagi, jalankan baris `bash` di atas dari Termux. Untuk berhenti, tekan **Ctrl+C** di Termux. Studio membuka alamat lokal dengan kunci akses sementara, jadi buka dari launcher setiap memulai sesi baru. Kamu bisa menghapus sesi Studio dari panel **WhatsApp** dan mencabut perangkat tertaut dari WhatsApp.
+
+Kalau FFmpeg menampilkan `CANNOT LINK EXECUTABLE` atau `cannot locate symbol`, jalankan `pkg upgrade` di Termux. Tunggu sampai selesai, lalu cek `ffmpeg -version`. Kalau nomor versinya muncul, jalankan lagi launcher Studio. [Panduan pustaka Termux](https://github.com/termux/termux-packages/wiki/Termux-execution-environment#dynamic-library-linking-errors)
+
 ### Windows (x64)
 
 1. Unduh [ZIP Windows](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest/download/Sound-Sticker-Studio-Windows-x64.zip).

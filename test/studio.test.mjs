@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { once } from 'node:events'
 import { mkdtemp, rm, readFile } from 'node:fs/promises'
+import { get } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -10,7 +11,7 @@ import { EventEmitter } from 'node:events'
 import { proto, prepareWAMessageMedia, generateMessageIDV2, getBinaryNodeChild } from '@whiskeysockets/baileys'
 import { analyze, convert, findTools, inspect } from '../media.mjs'
 import { BYTE_LIMIT, digest, validateSticker } from '../webp.mjs'
-import { makeNativeMessage, relaySticker, selfJid, validateNative } from '../whatsapp.mjs'
+import { makeNativeMessage, pairingNumber, relaySticker, selfJid, validateNative } from '../whatsapp.mjs'
 
 const run = promisify(execFile)
 
@@ -33,6 +34,14 @@ test('only account-owned personal JID shapes can be used', () => {
   assert.equal(selfJid('10001_1:4@lid'), '10001@lid')
   for (const value of ['', null, '10001@g.us', '10001@newsletter', 'status@broadcast', '10001@lid.example']) {
     assert.equal(selfJid(value), undefined)
+  }
+})
+
+test('pairing accepts only an international phone number', () => {
+  assert.equal(pairingNumber(' +6281234567890 '), '6281234567890')
+  assert.equal(pairingNumber('6281234567890'), '6281234567890')
+  for (const value of ['081234567890', '+62 81234567890', '6281234567890@s.whatsapp.net', 6281234567890, null]) {
+    assert.throws(() => pairingNumber(value), /country code/)
   }
 })
 
@@ -61,7 +70,7 @@ test('local HTTP workflow protects sending and renders without WhatsApp', { time
   const [ffmpeg] = await findTools()
   const ff = args => run(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', ...args], { timeout: 20_000 })
   const source = join(dir, 'example.mp4')
-  const server = execFile(process.execPath, ['server.mjs'], {
+  const server = execFile(process.execPath, ['server.mjs', '--android'], {
     windowsHide: true, env: { ...process.env, STUDIO_TEST_PORT: testPort }
   })
   t.after(async () => {
@@ -72,12 +81,29 @@ test('local HTTP workflow protects sending and renders without WhatsApp', { time
     }
     await rm(dir, { recursive: true, force: true })
   })
-  await Promise.race([
+  const [startup] = await Promise.race([
     once(server.stdout, 'data'),
     once(server, 'exit').then(() => { throw new Error('The test server could not claim local port 48762.') })
   ])
-  const bootstrap = await (await fetch(studio + '/api/bootstrap')).json()
+  const launchToken = /#([0-9a-f]{64})/.exec(String(startup))?.[1]
+  assert.ok(launchToken, 'Android startup should provide a private launch URL')
+  const navigation = { 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'document' }
+  const status = (path, headers) => new Promise((resolve, reject) => {
+    get(studio + path, { headers }, response => {
+      response.resume()
+      resolve(response.statusCode)
+    }).on('error', reject)
+  })
+  assert.equal(await status('/', navigation), 200)
+  assert.equal(await status('/', { ...navigation, Host: 'example.invalid' }), 403)
+  assert.equal(await status('/', { ...navigation, Origin: 'https://example.invalid' }), 403)
+  assert.equal(await status('/', { ...navigation, 'Sec-Fetch-Dest': 'iframe' }), 403)
+  assert.equal(await status('/api/bootstrap', { ...navigation, 'X-Studio-Token': launchToken }), 403)
+  assert.equal((await fetch(studio + '/api/bootstrap')).status, 403)
+  const bootstrap = await (await fetch(studio + '/api/bootstrap', { headers: { 'X-Studio-Token': launchToken } })).json()
   assert.equal(bootstrap.whatsapp.phase, 'offline')
+  assert.equal(bootstrap.whatsapp.code, null)
+  assert.equal(bootstrap.android, true)
   assert.ok(bootstrap.token)
   assert.match(await (await fetch(studio)).text(), /Sound Sticker Studio/)
   const manifest = await fetch(studio + '/manifest.webmanifest')
@@ -91,6 +117,11 @@ test('local HTTP workflow protects sending and renders without WhatsApp', { time
     body: JSON.stringify(data)
   })
   assert.equal((await post('connect', {}, 'https://example.invalid')).status, 403)
+  assert.equal((await post('link-with-number', { phone: '+6281234567890' }, 'https://example.invalid')).status, 403)
+  const invalidPhone = await post('link-with-number', { phone: '081234567890' })
+  assert.equal(invalidPhone.status, 400)
+  assert.match((await invalidPhone.json()).error, /country code/)
+  assert.deepEqual(await (await fetch(studio + '/api/status', { headers: local })).json(), bootstrap.whatsapp)
   assert.equal((await post('send', { confirmed: true, nonce: 'fake' })).status, 400)
   assert.equal((await (await post('disconnect', {})).json()).whatsapp.phase, 'offline')
   const attachment = process.env.STUDIO_TEST_VIDEO

@@ -9,6 +9,7 @@ const cropFrame = byId('frame')
 const qrDialog = byId('qr-dialog')
 const editInputs = ['x', 'y', 'zoom', 'start', 'end'].map(byId)
 let token
+let android = false
 let project
 let whatsapp = { phase: 'offline' }
 let busy = false
@@ -19,6 +20,7 @@ let installPrompt
 const installButton = byId('install')
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault()
+  if (android) return
   installPrompt = event
   installButton.hidden = false
 })
@@ -76,10 +78,13 @@ async function task(message, run) {
 
 function buttons() {
   const online = whatsapp.phase === 'connected'
-  const active = ['connecting', 'qr', 'pairing', 'connected'].includes(whatsapp.phase)
+  const active = ['connecting', 'qr', 'requesting-code', 'code', 'pairing', 'connected'].includes(whatsapp.phase)
   byId('connect').hidden = active
+  byId('link-number').hidden = !android || active
   byId('disconnect').hidden = !active
-  for (const id of ['connect', 'disconnect', 'delete', 'browse', 'replace', 'clear', 'focus']) byId(id).disabled = busy || !token
+  for (const id of ['connect', 'disconnect', 'delete', 'browse', 'replace', 'clear', 'focus', 'phone-number', 'request-code']) {
+    byId(id).disabled = busy || !token
+  }
   for (const field of editInputs) field.disabled = busy || (field.id === 'start' && Boolean(project?.meta.staticImage))
   audioFile.disabled = busy
   byId('render').disabled = busy || !project || (project.meta.audioIndex === undefined && !project.sidecar)
@@ -91,18 +96,23 @@ function updateWhatsApp(status) {
   const badge = byId('connection')
   const label = {
     offline: 'Offline', connecting: 'Connecting', connected: 'Connected',
-    qr: 'Scan QR', pairing: 'Finishing link', error: 'Connection error', 'signed-out': 'Signed out'
+    qr: 'Scan QR', 'requesting-code': 'Getting code', code: 'Enter code', pairing: 'Finishing link',
+    error: 'Connection error', 'signed-out': 'Signed out'
   }
   badge.dataset.phase = status.phase
   badge.lastElementChild.textContent = label[status.phase] || 'Offline'
   byId('account-detail').textContent = {
     connected: 'Recipient locked to your Message Yourself chat.',
-    qr: 'Scan the local QR code to link this Windows studio.',
-    pairing: 'QR accepted. WhatsApp is finishing the device link.',
-    offline: status.reason === 408 ? 'The QR expired. Connect to get a fresh one.' : 'Connect to send to Message Yourself.',
+    qr: 'Scan the QR code to link this Studio.',
+    'requesting-code': 'Requesting a linking code from WhatsApp.',
+    code: 'Enter this code in WhatsApp. Keep Studio running while you switch apps.',
+    pairing: 'WhatsApp is finishing the device link.',
+    offline: status.reason === 408 ? 'The link expired. Start again to get a fresh code.' : 'Connect to send to Message Yourself.',
     error: 'Connection failed. Check your network and try again.',
     'signed-out': 'WhatsApp rejected this link (401). Delete the local session before pairing again.'
   }[status.phase] || 'Connect to send to Message Yourself.'
+  byId('code-panel').hidden = status.phase !== 'code' || !status.code
+  byId('link-code').textContent = status.phase === 'code' ? status.code : ''
   const hasQr = status.phase === 'qr' && Boolean(status.qr)
   byId('qr-panel').hidden = !hasQr
   for (const qr of [byId('qr'), byId('qr-large')]) {
@@ -277,7 +287,7 @@ byId('focus').onclick = () => void task('Finding the subject in the selected cli
   edited()
   notice('')
 })
-byId('render').onclick = () => void task('Rendering on this PC…', async () => {
+byId('render').onclick = () => void task('Rendering on this device…', async () => {
   dirty = true
   showPreview(null)
   project = (await post('render', settings())).project
@@ -289,6 +299,16 @@ for (const id of ['connect', 'disconnect']) byId(id).onclick = () => void task('
   updateWhatsApp((await post(id)).whatsapp)
   notice('')
 })
+byId('link-number').onsubmit = event => {
+  event.preventDefault()
+  void task('Getting your linking code…', async () => {
+    const field = byId('phone-number')
+    const phone = field.value
+    field.value = ''
+    updateWhatsApp((await post('link-with-number', { phone })).whatsapp)
+    notice('')
+  })
+}
 
 function confirm(title, explain, action, callback) {
   if (modal.open) return
@@ -328,8 +348,21 @@ byId('send').onclick = () => confirm(
 async function boot() {
   buttons()
   try {
+    const launchToken = location.hash.slice(1)
+    if (/^[a-f0-9]{64}$/.test(launchToken)) {
+      token = launchToken
+      sessionStorage.setItem('studio-android-token', token)
+      history.replaceState(null, '', location.pathname + location.search)
+    } else {
+      token = sessionStorage.getItem('studio-android-token')
+    }
     const data = await (await request('bootstrap')).json()
     token = data.token
+    android = data.android === true
+    if (android) {
+      installButton.hidden = true
+      byId('connect').textContent = 'Connect with QR or saved session'
+    }
     project = data.project
     updateWhatsApp(data.whatsapp)
     await showEditor(true)

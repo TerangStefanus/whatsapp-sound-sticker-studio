@@ -4,3 +4,5 @@ dist/
 .runtime/
 auth/
 *.log
+/rust-media/target/
+/studio-media.wasm

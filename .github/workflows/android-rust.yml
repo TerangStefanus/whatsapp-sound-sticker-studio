@@ -1,0 +1,41 @@
+name: Verify Android Rust media
+
+on:
+  push:
+    branches: [android-rust-preview]
+    paths:
+      - android/**
+      - rust-media/**
+      - webp.mjs
+      - test/**
+      - .github/workflows/android-rust.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Compile the Rust validator
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo test --locked --manifest-path rust-media/Cargo.toml
+          cargo build --locked --release --manifest-path rust-media/Cargo.toml --target wasm32-unknown-unknown
+          cp rust-media/target/wasm32-unknown-unknown/release/studio_media.wasm studio-media.wasm
+      - name: Verify Studio using the Rust validator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npm ci --ignore-scripts --omit=dev --registry=https://registry.npmjs.org
+          npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-media-wasm
+          path: studio-media.wasm
+          if-no-files-found: error

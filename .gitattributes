@@ -1,5 +1,6 @@
 *.cmd text eol=crlf
 *.command text eol=lf
 *.mjs text eol=lf
+*.sh text eol=lf
 .github export-ignore
 dist export-ignore

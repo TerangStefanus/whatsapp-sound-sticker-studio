@@ -80,6 +80,15 @@
             <p>On your phone, open <strong>Linked devices → Link a device</strong> and scan this fresh code.</p>
             <button id="enlarge-qr">Enlarge QR</button>
           </div>
+          <form id="link-number" hidden>
+            <label for="phone-number">Your WhatsApp number with country code</label>
+            <input type="tel" id="phone-number" inputmode="tel" placeholder="+6281234567890" autocomplete="off" required>
+            <button id="request-code" type="submit">Get linking code</button>
+          </form>
+          <div id="code-panel" hidden>
+            <output id="link-code" aria-label="WhatsApp linking code"></output>
+            <p>Switch to WhatsApp. Open <strong>Linked devices → Link a device → Link with phone number instead</strong>, then enter this code.</p>
+          </div>
           <button class="primary send" id="send" disabled>Send to Message Yourself</button>
         </section>
       </aside>

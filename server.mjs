@@ -6,17 +6,19 @@ import { homedir, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { analyze, convert, editSettings, inputFormat, inspect } from './media.mjs'
-import { SendError, WhatsApp } from './whatsapp.mjs'
+import { pairingNumber, SendError, WhatsApp } from './whatsapp.mjs'
 
 const host = '127.0.0.1'
 const port = Number(process.env.STUDIO_TEST_PORT || 48761)
 const origin = 'http://' + host + ':' + port
+const android = process.argv.includes('--android')
 const root = dirname(fileURLToPath(import.meta.url))
 const home = process.platform === 'win32' ? (process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local')) :
   process.platform === 'darwin' ? join(homedir(), 'Library', 'Application Support') :
     (process.env.XDG_STATE_HOME || join(homedir(), '.local', 'state'))
 const wa = new WhatsApp(join(home, 'SoundStickerStudio', 'auth'))
 const token = randomBytes(32).toString('hex')
+const openUrl = android ? origin + '#' + token : origin
 const staticFiles = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
@@ -140,6 +142,13 @@ async function change(path, req, res) {
       confirmation = null
       await wa.connect()
       break
+    case '/api/link-with-number': {
+      if (!android) return send(res, 404, { error: 'Unknown request.' })
+      const { phone } = await json(req)
+      confirmation = null
+      await wa.connect({ phone: pairingNumber(phone) })
+      break
+    }
     case '/api/disconnect':
       confirmation = null
       await wa.disconnect()
@@ -187,11 +196,15 @@ const server = createServer(async (req, res) => {
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin')
   res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
   const expectedHost = host + ':' + port
+  const path = req.url
+  // Chrome can mark a navigation launched by the Termux app as cross-site.
+  const androidEntry = android && req.method === 'GET' && path === '/' &&
+    req.headers['sec-fetch-mode'] === 'navigate' && req.headers['sec-fetch-dest'] === 'document'
   if (req.socket.remoteAddress !== host || req.headers.host !== expectedHost ||
-      (req.headers.origin && req.headers.origin !== origin) || req.headers['sec-fetch-site'] === 'cross-site') {
+      (req.headers.origin && req.headers.origin !== origin) ||
+      (req.headers['sec-fetch-site'] === 'cross-site' && !androidEntry)) {
     return send(res, 403, { error: 'Local requests only.' })
   }
-  const path = req.url
   let locked = false
   try {
     if (req.method === 'GET' && Object.hasOwn(staticFiles, path)) {
@@ -200,7 +213,10 @@ const server = createServer(async (req, res) => {
     }
     if (req.method === 'GET' && path === '/api/health') return send(res, 200, { app: 'sound-sticker-studio' })
     if (req.method === 'GET' && path === '/api/bootstrap') {
-      return send(res, 200, { token, project: view(), whatsapp: wa.status() })
+      if (android && !secureMatch(req.headers['x-studio-token'], token)) {
+        return send(res, 403, { error: 'Open Studio from the Android launcher.' })
+      }
+      return send(res, 200, { token, project: view(), whatsapp: wa.status(), android })
     }
     if (!secureMatch(req.headers['x-studio-token'], token)) return send(res, 403, { error: 'Reload the studio page.' })
     if (req.method === 'GET') {
@@ -232,6 +248,12 @@ async function shutdown() {
   await Promise.allSettled([discard(), wa.disconnect()])
 }
 function openStudio() {
+  if (android) {
+    execFile('termux-open-url', [openUrl], error => {
+      if (error) console.log('Open ' + openUrl + ' in your Android browser.')
+    })
+    return
+  }
   if (process.platform === 'win32') {
     execFile(join(process.env.SystemRoot || 'C:\\Windows', 'explorer.exe'), [origin], { windowsHide: true }, () => {})
   }
@@ -262,11 +284,11 @@ export async function startStudio({ reuse = false } = {}) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const open = process.argv.includes('--open')
   try {
-    const studio = await startStudio({ reuse: open })
+    const studio = await startStudio({ reuse: open && !android })
     if (studio.close) {
       process.on('SIGINT', studio.close)
       process.on('SIGTERM', studio.close)
-      console.log('Sound Sticker Studio is running at ' + studio.origin)
+      console.log('Sound Sticker Studio is running at ' + (open ? studio.origin : openUrl))
     }
     if (open) openStudio()
   } catch (error) {
