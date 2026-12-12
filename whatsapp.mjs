@@ -1,4 +1,4 @@
-import { mkdir, readdir, unlink } from 'node:fs/promises'
+import { mkdir, readFile, readdir, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { AUDIO_MIME } from './media.mjs'
 import { digest, SIZE, validateSticker } from './webp.mjs'
@@ -12,10 +12,12 @@ export function selfJid(value) {
 }
 
 export function pairingNumber(value) {
-  if (typeof value !== 'string' || !/^\+?[1-9]\d{6,14}$/.test(value.trim())) {
-    throw new Error('Enter your number with the country code, for example +6281234567890.')
-  }
-  return value.trim().replace(/^\+/, '')
+  let number = typeof value === 'string' ? value.replace(/[\s().-]/g, '') : ''
+  if (/^08\d+$/.test(number)) number = '62' + number.slice(1)
+  else if (/^8\d+$/.test(number)) number = '62' + number
+  else number = number.replace(/^(?:\+|00)/, '')
+  if (!/^[1-9]\d{6,14}$/.test(number)) throw new Error('Enter a valid phone number, for example 081234567890 or +6281234567890.')
+  return number
 }
 
 function wireFields(bytes) {
@@ -124,6 +126,12 @@ export class WhatsApp {
 
   status() {
     return { phase: this.phase, qr: this.qr ?? null, code: this.code ?? null, reason: this.reason ?? null }
+  }
+
+  async reconnectSaved() {
+    const saved = await readFile(join(this.authDir, 'creds.json'), 'utf8')
+      .then(JSON.parse).catch(() => null)
+    if ((saved?.registered || saved?.account) && selfJid(saved.me?.id)) await this.connect()
   }
 
   async connect({ restarting = false, phone } = {}) {

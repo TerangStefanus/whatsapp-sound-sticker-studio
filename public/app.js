@@ -6,6 +6,7 @@ const sound = byId('sound')
 const sticker = byId('sticker')
 const modal = byId('confirmation')
 const cropFrame = byId('frame')
+const cropBox = byId('crop-box')
 const qrDialog = byId('qr-dialog')
 const editInputs = ['x', 'y', 'zoom', 'start', 'end'].map(byId)
 let token
@@ -14,6 +15,9 @@ let project
 let whatsapp = { phase: 'offline' }
 let busy = false
 let dirty = false
+let visiblePreview
+let editKey
+let cropGesture
 let revision = 0
 let confirmAction
 let installPrompt
@@ -62,6 +66,7 @@ function notice(message, error = false) {
 async function task(message, run) {
   if (busy) return
   busy = true
+  cropGesture = undefined
   revision++
   notice(message)
   buttons()
@@ -88,7 +93,7 @@ function buttons() {
   for (const field of editInputs) field.disabled = busy || (field.id === 'start' && Boolean(project?.meta.staticImage))
   audioFile.disabled = busy
   byId('render').disabled = busy || !project || (project.meta.audioIndex === undefined && !project.sidecar)
-  byId('send').disabled = busy || !online || !project?.ready || dirty
+  byId('send').disabled = busy || !online || !visiblePreview || visiblePreview !== project?.ready?.id || dirty
 }
 
 function updateWhatsApp(status) {
@@ -130,9 +135,10 @@ function setBlob(element, blob) {
   else element.removeAttribute('src')
 }
 
-function showPreview(ready) {
+function showPreview(ready, message) {
+  visiblePreview = ready?.id
   byId('preview-empty').hidden = Boolean(ready)
-  byId('preview-empty').textContent = dirty ? 'Render again to preview your changes.' : 'Your sticker preview will appear here.'
+  byId('preview-empty').textContent = message || (dirty ? 'Render again to preview your changes.' : 'Your sticker preview will appear here.')
   for (const element of [sticker, sound, byId('result-info')]) element.hidden = !ready
   if (ready) {
     const kb = bytes => (bytes / 1000).toFixed(1) + ' KB'
@@ -146,10 +152,19 @@ function showPreview(ready) {
 }
 
 async function loadPreview() {
-  const [image, audio] = await Promise.all(['sticker', 'sound'].map(async path => (await request(path)).blob()))
-  setBlob(sticker, image)
-  setBlob(sound, audio)
-  showPreview(project.ready)
+  const ready = project.ready
+  showPreview(null, 'Loading the rendered sticker…')
+  try {
+    const [image, audio] = await Promise.all(['sticker', 'sound'].map(async path => (await request(path)).blob()))
+    setBlob(sticker, image)
+    setBlob(sound, audio)
+    await sticker.decode()
+    dirty = false
+    showPreview(ready)
+  } catch {
+    showPreview(null, 'Could not display the rendered sticker. Tap Render preview to try again.')
+    throw new Error('The preview could not be displayed.')
+  }
 }
 
 function settings() {
@@ -161,24 +176,36 @@ function settings() {
   }
 }
 
-function updateCrop() {
-  if (!project) return
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
+
+function cropGeometry() {
   const { width, height } = project.meta
   const { x, y, zoom, seconds } = settings()
   const size = Math.max(2, Math.floor(Math.min(width, height) * zoom / 2) * 2)
-  const position = (focus, edge) => Math.max(0, Math.min(edge - size, Math.round((focus * edge - size / 2) / 2) * 2))
-  const box = byId('crop-box').style
-  box.left = (position(x, width) / width * 100) + '%'
-  box.top = (position(y, height) / height * 100) + '%'
+  const position = (focus, edge) => clamp(Math.round((focus * edge - size / 2) / 2) * 2, 0, edge - size)
+  return { width, height, size, left: position(x, width), top: position(y, height), seconds }
+}
+
+function updateCrop() {
+  if (!project) return
+  const { width, height, size, left, top, seconds } = cropGeometry()
+  const box = cropBox.style
+  box.left = (left / width * 100) + '%'
+  box.top = (top / height * 100) + '%'
   box.width = (size / width * 100) + '%'
   box.height = (size / height * 100) + '%'
   byId('length').textContent = Number.isFinite(seconds) ? seconds.toFixed(2) + ' s / 10 s max' : ''
 }
 
-function edited() {
+function edited(whileBusy = false) {
+  if (!project || (busy && !whileBusy)) return
+  const next = JSON.stringify(settings())
+  if (next === editKey) return
+  editKey = next
   dirty = true
   updateCrop()
   showPreview(null)
+  notice('')
   buttons()
 }
 
@@ -209,6 +236,7 @@ async function showEditor(fresh = false, fileName) {
       byId('x').value = saved.x
       byId('y').value = saved.y
     }
+    editKey = JSON.stringify(settings())
     setBlob(poster, await (await request('poster')).blob())
   }
   const originalAudio = project.meta.audioIndex !== undefined
@@ -264,36 +292,71 @@ byId('clear').onclick = () => void task('Clearing source…', async () => {
   await showEditor()
   notice('')
 })
-for (const field of editInputs) field.addEventListener('input', edited)
-const positionCrop = event => {
-  const rect = cropFrame.getBoundingClientRect()
-  byId('x').value = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width))
-  byId('y').value = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))
+for (const field of editInputs) field.addEventListener('input', () => edited())
+cropBox.onpointerdown = event => {
+  if (busy || !project || cropGesture || event.button !== 0) return
+  event.preventDefault()
+  cropBox.setPointerCapture(event.pointerId)
+  cropGesture = { id: event.pointerId, x: event.clientX, y: event.clientY,
+    corner: event.target.dataset.corner, ...cropGeometry() }
+}
+cropBox.onpointermove = event => {
+  const gesture = cropGesture
+  if (busy || gesture?.id !== event.pointerId) return
+  const bounds = cropFrame.getBoundingClientRect()
+  if (!bounds.width || !bounds.height) return
+  const { width, height, corner } = gesture
+  if (Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) < 2) return
+  const dx = (event.clientX - gesture.x) * width / bounds.width
+  const dy = (event.clientY - gesture.y) * height / bounds.height
+  let { left, top, size } = gesture
+  if (corner) {
+    const west = corner.endsWith('w')
+    const north = corner.startsWith('n')
+    const anchorX = west ? left + size : left
+    const anchorY = north ? top + size : top
+    const edge = Math.min(width, height)
+    const maxSize = Math.min(west ? anchorX : width - anchorX, north ? anchorY : height - anchorY)
+    const delta = ((west ? -dx : dx) + (north ? -dy : dy)) / 2
+    byId('zoom').value = edge / clamp(size + delta, Math.min(edge / 4, maxSize), maxSize)
+    size = Math.max(2, Math.floor(edge / byId('zoom').valueAsNumber / 2) * 2)
+    left = west ? anchorX - size : anchorX
+    top = north ? anchorY - size : anchorY
+  } else {
+    left = clamp(left + dx, 0, width - size)
+    top = clamp(top + dy, 0, height - size)
+  }
+  byId('x').value = (left + size / 2) / width
+  byId('y').value = (top + size / 2) / height
   edited()
 }
-cropFrame.onpointerdown = event => {
-  if (busy || !project) return
-  cropFrame.setPointerCapture(event.pointerId)
-  positionCrop(event)
-}
-cropFrame.onpointermove = event => {
-  if (!busy && cropFrame.hasPointerCapture(event.pointerId)) positionCrop(event)
+for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  cropBox.addEventListener(event, ({ pointerId }) => {
+    if (cropGesture?.id === pointerId) cropGesture = undefined
+  })
 }
 byId('focus').onclick = () => void task('Finding the subject in the selected clip…', async () => {
   project = (await post('focus', settings())).project
   byId('x').value = project.center.x
   byId('y').value = project.center.y
   setBlob(poster, await (await request('poster')).blob())
-  edited()
+  edited(true)
   notice('')
 })
 byId('render').onclick = () => void task('Rendering on this device…', async () => {
   dirty = true
-  showPreview(null)
-  project = (await post('render', settings())).project
+  const options = settings()
+  editKey = JSON.stringify(options)
+  showPreview(null, 'Rendering on this device…')
+  try {
+    project = (await post('render', options)).project
+  } catch (error) {
+    showPreview(null, 'Rendering failed. Tap Render preview to try again.')
+    throw error
+  }
   await loadPreview()
-  dirty = false
   notice('Preview ready.')
+  if (window.matchMedia('(max-width: 790px)').matches) byId('preview-panel').scrollIntoView({ block: 'start' })
 })
 for (const id of ['connect', 'disconnect']) byId(id).onclick = () => void task('Updating WhatsApp…', async () => {
   updateWhatsApp((await post(id)).whatsapp)
@@ -304,8 +367,8 @@ byId('link-number').onsubmit = event => {
   void task('Getting your linking code…', async () => {
     const field = byId('phone-number')
     const phone = field.value
-    field.value = ''
     updateWhatsApp((await post('link-with-number', { phone })).whatsapp)
+    field.value = ''
     notice('')
   })
 }
@@ -346,6 +409,7 @@ byId('send').onclick = () => confirm(
 )
 
 async function boot() {
+  busy = true
   buttons()
   try {
     const launchToken = location.hash.slice(1)
@@ -361,7 +425,7 @@ async function boot() {
     android = data.android === true
     if (android) {
       installButton.hidden = true
-      byId('connect').textContent = 'Connect with QR or saved session'
+      byId('connect').textContent = 'Reconnect or link by QR'
     }
     project = data.project
     updateWhatsApp(data.whatsapp)
@@ -370,6 +434,7 @@ async function boot() {
   } catch (error) {
     notice(error.message, true)
   } finally {
+    busy = false
     buttons()
   }
 }

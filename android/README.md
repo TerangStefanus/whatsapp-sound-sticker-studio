@@ -2,6 +2,8 @@
 
 The APK uses Android WebView for the editor. The bundled Node.js and FFmpeg processes run on Android, and the app starts the local Studio itself. The APK does not need Termux, Chrome, or a PC to run. The Android file picker provides access to the selected clip.
 
+Drag the crop box to move it, or drag a corner to resize it. Select **Render preview** and wait for the sticker to appear. Studio accepts Indonesian mobile numbers starting with `08` or `8`. For other countries, use the full international number. After you link once through **WhatsApp → Linked devices**, the APK stores its own credentials on your phone and tries to reconnect when you reopen it.
+
 Windows build prerequisites are Node.js 24, Rust with the `wasm32-unknown-unknown` target, Git for Windows (GnuPG), JDK 17, Android API 36, Build Tools 36.0.0, and this repository's installed lockfile dependencies. Use a separate APK per architecture to keep downloads smaller.
 
 ```powershell

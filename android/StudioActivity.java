@@ -71,7 +71,7 @@ public final class StudioActivity extends Activity {
             }
             String origin = "http://127.0.0.1:" + port;
             File node = new File(nativeDir, "libstudio_node.so");
-            ProcessBuilder command = new ProcessBuilder(node.getPath(), new File(root, "server.mjs").getCanonicalPath(), "--android");
+            ProcessBuilder command = new ProcessBuilder(node.getPath(), new File(root, "server.mjs").getCanonicalPath(), "--android", "--app");
             command.directory(root).redirectErrorStream(true);
             Map<String, String> env = command.environment();
             env.put("HOME", getFilesDir().getPath());

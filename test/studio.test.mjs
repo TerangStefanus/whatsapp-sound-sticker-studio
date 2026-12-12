@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdtemp, rm, readFile } from 'node:fs/promises'
+import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises'
 import { get } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -11,7 +11,7 @@ import { EventEmitter } from 'node:events'
 import { proto, prepareWAMessageMedia, generateMessageIDV2, getBinaryNodeChild } from '@whiskeysockets/baileys'
 import { analyze, convert, findTools, inspect } from '../media.mjs'
 import { BYTE_LIMIT, digest, validateSticker } from '../webp.mjs'
-import { makeNativeMessage, pairingNumber, relaySticker, selfJid, validateNative } from '../whatsapp.mjs'
+import { makeNativeMessage, pairingNumber, relaySticker, selfJid, validateNative, WhatsApp } from '../whatsapp.mjs'
 
 const run = promisify(execFile)
 
@@ -37,12 +37,31 @@ test('only account-owned personal JID shapes can be used', () => {
   }
 })
 
-test('pairing accepts only an international phone number', () => {
+test('pairing normalizes Indonesian mobile numbers and international formatting', () => {
   assert.equal(pairingNumber(' +6281234567890 '), '6281234567890')
   assert.equal(pairingNumber('6281234567890'), '6281234567890')
-  for (const value of ['081234567890', '+62 81234567890', '6281234567890@s.whatsapp.net', 6281234567890, null]) {
-    assert.throws(() => pairingNumber(value), /country code/)
+  assert.equal(pairingNumber('0812-3456-7890'), '6281234567890')
+  assert.equal(pairingNumber('81234567890'), '6281234567890')
+  assert.equal(pairingNumber('0062 (812) 3456 7890'), '6281234567890')
+  assert.equal(pairingNumber('+1 (202) 555-0100'), '12025550100')
+  for (const value of ['02123456', '6281234567890@s.whatsapp.net', 6281234567890, null]) {
+    assert.throws(() => pairingNumber(value), /valid phone number/)
   }
+})
+
+test('app startup reconnects only when it has credentials from a linked device', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'studio-saved-auth-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const wa = new WhatsApp(dir)
+  let reconnects = 0
+  wa.connect = async () => { reconnects++ }
+  await wa.reconnectSaved()
+  await writeFile(join(dir, 'creds.json'), JSON.stringify({ me: { id: '10000@s.whatsapp.net' } }))
+  await wa.reconnectSaved()
+  assert.equal(reconnects, 0)
+  await writeFile(join(dir, 'creds.json'), JSON.stringify({ registered: true, me: { id: '10000:4@s.whatsapp.net' } }))
+  await wa.reconnectSaved()
+  assert.equal(reconnects, 1)
 })
 
 test('relay supplies a message ID and waits for the matching server ack', async () => {
@@ -118,9 +137,9 @@ test('local HTTP workflow protects sending and renders without WhatsApp', { time
   })
   assert.equal((await post('connect', {}, 'https://example.invalid')).status, 403)
   assert.equal((await post('link-with-number', { phone: '+6281234567890' }, 'https://example.invalid')).status, 403)
-  const invalidPhone = await post('link-with-number', { phone: '081234567890' })
+  const invalidPhone = await post('link-with-number', { phone: '02-invalid' })
   assert.equal(invalidPhone.status, 400)
-  assert.match((await invalidPhone.json()).error, /country code/)
+  assert.match((await invalidPhone.json()).error, /valid phone number/)
   assert.deepEqual(await (await fetch(studio + '/api/status', { headers: local })).json(), bootstrap.whatsapp)
   assert.equal((await post('send', { confirmed: true, nonce: 'fake' })).status, 400)
   assert.equal((await (await post('disconnect', {})).json()).whatsapp.phase, 'offline')

@@ -289,6 +289,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       process.on('SIGINT', studio.close)
       process.on('SIGTERM', studio.close)
       console.log('Sound Sticker Studio is running at ' + (open ? studio.origin : openUrl))
+      if (process.argv.includes('--app')) void wa.reconnectSaved().catch(() => {})
     }
     if (open) openStudio()
   } catch (error) {
