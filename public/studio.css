@@ -43,7 +43,7 @@ aside { display: grid; gap: 17px; }
 #crop-box { position: absolute; border: 2px solid #d7ffd0; touch-action: none; cursor: grab; box-shadow: 0 0 0 1000px #03110877; }
 #crop-box:active { cursor: grabbing; }
 .crop-handle { position: absolute; width: 27px; height: 27px; display: grid; place-items: center; }
-.crop-handle::after { content: ''; width: 9px; height: 9px; border-radius: 2px; background: #d7ffd0; box-shadow: 0 0 0 1px #142b20; }
+.crop-handle::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #d7ffd0; box-shadow: 0 0 0 1px #142b20; }
 [data-corner="nw"] { top: 0; left: 0; cursor: nwse-resize; }
 [data-corner="ne"] { top: 0; right: 0; cursor: nesw-resize; }
 [data-corner="sw"] { bottom: 0; left: 0; cursor: nesw-resize; }
