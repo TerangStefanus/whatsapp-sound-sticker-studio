@@ -28,7 +28,6 @@ jobs:
         run: |
           set -euo pipefail
           xcodebuild -version
-          xcrun simctl list devices available
           device="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS-" in k for x in d[k] if x["name"].startswith("iPhone")))')"
           echo "id=$device" >> "$GITHUB_OUTPUT"
       - name: Compile the iOS app, share extension, and tests
@@ -48,12 +47,13 @@ jobs:
           STUDIO_DEVICE: ${{ steps.simulator.outputs.id }}
         run: |
           set -euo pipefail
+          app=build/Build/Products/Debug-iphonesimulator/Studio.app
+          xcrun simctl bootstatus "$STUDIO_DEVICE" -b
+          xcrun simctl install "$STUDIO_DEVICE" "$app"
+          xcrun simctl launch "$STUDIO_DEVICE" com.soundstickerstudio.app
           xcodebuild -project SoundStickerStudio.xcodeproj -scheme Studio \
             -destination "platform=iOS Simulator,id=$STUDIO_DEVICE" -derivedDataPath build \
             -parallel-testing-enabled NO test-without-building
-          app=build/Build/Products/Debug-iphonesimulator/Studio.app
-          xcrun simctl install "$STUDIO_DEVICE" "$app"
-          xcrun simctl launch "$STUDIO_DEVICE" com.soundstickerstudio.app
       - name: Archive the Simulator build
         run: |
           ditto -c -k --keepParent ios/build/Build/Products/Debug-iphonesimulator/Studio.app Sound-Sticker-Studio-iOS-Simulator.zip

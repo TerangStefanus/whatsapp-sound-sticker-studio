@@ -43,12 +43,13 @@ final class ShareViewController: UIViewController {
         for provider in providers {
             let types = provider.registeredTypeIdentifiers.compactMap { UTType($0) }
             if let type = types.first(where: { IntakeItem.Kind(type: $0) != nil }) {
+                let suggestedName = provider.suggestedName
                 provider.loadFileRepresentation(forTypeIdentifier: type.identifier) { url, error in
                     // The URL returned by the provider expires when this callback returns.
                     self.finish(Result {
                         if let error { throw error }
                         guard let url else { throw IntakeError.empty }
-                        return try store.save(source: url, type: type, name: provider.suggestedName)
+                        return try store.save(source: url, type: type, name: suggestedName)
                     })
                 }
                 return

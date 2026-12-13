@@ -21,3 +21,11 @@ Perintah regresi lokal adalah `node --test` dengan FFmpeg dan FFprobe tersedia. 
 Chooser majemuk, cold start untuk file, dan pembatalan transfer aktif belum menjadi bukti runtime pada build ini. Pengujian tidak menggunakan akun atau konten YouTube/TikTok.
 
 CI untuk `4151ede` lulus pada [Android Rust](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/actions/runs/49109970877) serta [Windows, Mac Intel dan Mac Apple Silicon](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/actions/runs/49109970890). Tes Node lokal diulangi setelah commit iOS dan seluruh delapan tes lulus.
+
+## Preview native iOS
+
+Pada `f62d516`, empat XCTest lulus di iPhone Simulator. Tes mencakup klasifikasi tautan, pemindahan isi kotak masuk tanpa perubahan byte, penolakan sumber kosong, serta ekspor satu detik MP4 dengan satu trek video dan satu trek audio. Workflow memeriksa Share Extension terpasang di bundle, lalu memasang dan menjalankan aplikasi. Arsip Simulator yang diunggah berukuran 5.228.566 byte. [Run dan artefak](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/actions/runs/49110692895)
+
+Pada `25871f7`, kelima XCTest lulus, termasuk baca dan pindah item dari App Group. Workflow gagal pada perintah smoke check setelah Xcode mematikan simulator. Urutan kemudian diubah agar proses boot dan buka aplikasi berjalan sebelum XCTest. [Log verifikasi App Group](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/actions/runs/49111336518)
+
+Pemilihan Studio dari Share Sheet TikTok, YouTube, Files atau Photos pada iPhone fisik menunggu build yang ditandatangani. Playback pack WhatsApp iOS dan ukuran build distribusi juga belum terverifikasi.
