@@ -12,6 +12,8 @@ Baseline terverifikasi 13 Desember 2026. Branch `android-rust-preview` dan remot
 | Android | Java Activity, WebView, Node/FFmpeg dari Termux, native per ABI; min 29 / target 36. APK ARM64 preview sebelumnya 82.95 MB. | Build PowerShell, repo paket Termux rolling, apk key preview, belum ada AAB atau pengujian 16 KB di perangkat. Audit statis 108 ELF per ABI tidak menemukan `PT_LOAD` di bawah 16 KiB. |
 | Lisensi dan CI | Lockfile tersedia; Git tracked files tidak memiliki `LICENSE` proyek. CI desktop dan Rust media sudah ada. | Verifikasi lisensi paket transitif, sumber sesuai versi build, toolchain dan FFmpeg flags sebelum redistribusi produksi. |
 
+Endpoint advisori resmi npm tidak mengembalikan advisory untuk 89 nama paket produksi dan versi dalam lockfile saat diperiksa. Pemeriksaan ini tidak mencakup library native Termux, runtime Electron, FFmpeg, atau audit kode seluruh dependensi. [npm audit dan Bulk Advisory Endpoint](https://docs.npmjs.com/cli/v11/commands/npm-audit#bulk-advisory-endpoint)
+
 ## Jalur Smart Share pertama
 
 Android mengirim intent ke Activity. `SharedMedia` hanya mengambil `content://` dengan grant Android dan menerima teks terbatas. Pengguna memilih satu file dan secara sadar memulai impor. File disalin dengan batas ukuran ke cache aplikasi, lalu dipost ke endpoint loopback yang sudah dipakai pemilih file. Native mengirim peristiwa JSON ke WebView tepercaya tanpa interface JavaScript yang bisa dipanggil oleh halaman. Endpoint tetap memeriksa token, origin, MIME yang disimpulkan lalu diverifikasi FFprobe, dan validasi media. Server menulis kiriman sebagai stream ke file sementara. Sumber sebelumnya diganti setelah sumber baru lolos inspeksi dan analisis.

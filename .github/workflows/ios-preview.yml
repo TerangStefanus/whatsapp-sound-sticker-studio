@@ -22,20 +22,38 @@ jobs:
           brew install xcodegen
           cd ios
           xcodegen generate
-      - name: Boot an iPhone simulator and test the app and extension
+      - name: Choose an iPhone simulator
+        id: simulator
         working-directory: ios
         run: |
           set -euo pipefail
-          device="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in reversed(d) if "iOS-" in k for x in d[k] if x["name"].startswith("iPhone")))')"
-          xcrun simctl boot "$device"
-          xcrun simctl bootstatus "$device" -b
+          xcodebuild -version
+          xcrun simctl list devices available
+          device="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS-" in k for x in d[k] if x["name"].startswith("iPhone")))')"
+          echo "id=$device" >> "$GITHUB_OUTPUT"
+      - name: Compile the iOS app, share extension, and tests
+        working-directory: ios
+        env:
+          STUDIO_DEVICE: ${{ steps.simulator.outputs.id }}
+        run: |
+          set -euo pipefail
           xcodebuild -project SoundStickerStudio.xcodeproj -scheme Studio \
-            -destination "platform=iOS Simulator,id=$device" -derivedDataPath build \
-            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test
+            -destination "platform=iOS Simulator,id=$STUDIO_DEVICE" -derivedDataPath build \
+            -parallel-testing-enabled NO build-for-testing
+          test -d build/Build/Products/Debug-iphonesimulator/Studio.app/PlugIns/StudioShare.appex
+      - name: Run tests and open the app on iPhone Simulator
+        working-directory: ios
+        timeout-minutes: 9
+        env:
+          STUDIO_DEVICE: ${{ steps.simulator.outputs.id }}
+        run: |
+          set -euo pipefail
+          xcodebuild -project SoundStickerStudio.xcodeproj -scheme Studio \
+            -destination "platform=iOS Simulator,id=$STUDIO_DEVICE" -derivedDataPath build \
+            -parallel-testing-enabled NO test-without-building
           app=build/Build/Products/Debug-iphonesimulator/Studio.app
-          test -d "$app/PlugIns/StudioShare.appex"
-          xcrun simctl install "$device" "$app"
-          xcrun simctl launch "$device" com.soundstickerstudio.app
+          xcrun simctl install "$STUDIO_DEVICE" "$app"
+          xcrun simctl launch "$STUDIO_DEVICE" com.soundstickerstudio.app
       - name: Archive the Simulator build
         run: |
           ditto -c -k --keepParent ios/build/Build/Products/Debug-iphonesimulator/Studio.app Sound-Sticker-Studio-iOS-Simulator.zip

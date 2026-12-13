@@ -19,3 +19,5 @@ Perintah regresi lokal adalah `node --test` dengan FFmpeg dan FFprobe tersedia. 
 | Pack resmi WhatsApp Android dan iOS | Dokumentasi saja. Belum ada implementasi atau verifikasi playback Studio. |
 
 Chooser majemuk, cold start untuk file, dan pembatalan transfer aktif belum menjadi bukti runtime pada build ini. Pengujian tidak menggunakan akun atau konten YouTube/TikTok.
+
+CI untuk `4151ede` lulus pada [Android Rust](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/actions/runs/49109970877) serta [Windows, Mac Intel dan Mac Apple Silicon](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/actions/runs/49109970890). Tes Node lokal diulangi setelah commit iOS dan seluruh delapan tes lulus.

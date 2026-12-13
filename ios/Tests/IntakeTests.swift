@@ -40,4 +40,18 @@ final class IntakeTests: XCTestCase {
         XCTAssertThrowsError(try store.save(source: source))
         XCTAssertTrue(store.items().isEmpty)
     }
+
+    func testHostCanReadAnItemInTheAppGroup() throws {
+        let inbox = try IntakeStore.shared()
+        let local = try IntakeStore.local()
+        let text = "https://youtube.com/shorts/L6FfPEcJMHg"
+        let item = try inbox.save(text: text)
+        defer {
+            try? inbox.remove(item)
+            try? local.remove(item)
+        }
+        XCTAssertTrue(inbox.items().contains { $0.id == item.id })
+        try local.consume(item, from: inbox)
+        XCTAssertEqual(local.items().first { $0.id == item.id }?.text, text)
+    }
 }
