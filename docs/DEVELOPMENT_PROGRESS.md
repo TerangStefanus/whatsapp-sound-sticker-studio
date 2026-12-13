@@ -5,7 +5,7 @@
 - Master brief digunakan sebagai visi dan acceptance guide. Audit source dan remote menemukan desktop, konversi lokal, APK preview, Rust validator dan jalur WhatsApp legacy sudah ada. Smart Share, library, native iOS, dan ekspor pack resmi masih kosong pada baseline.
 - Dibuat irisan Smart Share Android dan pengenalan tautan yang juga dapat digunakan dari editor desktop. Impor file memakai endpoint yang sama dengan pemilih file. BlueStacks meneruskan fixture video dengan grant baca hingga preview WebP/Opus. Build ARM64 ditandatangani dan masih memerlukan pengujian fisik.
 - Dukungan resmi sound sticker dalam pack terkonfirmasi lewat dokumentasi Android dan iOS. Ini mengubah prioritas setelah Smart Share menjadi uji pack resmi, dengan alur legacy dipertahankan selama validasi.
-- Smart Share Android dipush pada `4151ede`. Fondasi native iOS mulai pada `ecf1795`, meliputi pemilih file, Share Extension, kotak masuk lokal, preview dan ekspor MP4. Keduanya dikembangkan di `android-rust-preview`. Build iOS `f62d516` berhasil jalan di simulator dan lulus tes trim dengan trek audio. [Build simulator](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/actions/runs/49110692895)
+- Smart Share Android dipush pada `4151ede`. Fondasi native iOS mulai pada `ecf1795`, meliputi pemilih file, Share Extension, kotak masuk lokal, preview dan ekspor MP4. Keduanya dikembangkan di `android-rust-preview`. Build iOS `3caa368` berhasil jalan di simulator, lulus lima tes dan menghasilkan arsip 5,24 MB. [Build simulator](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/actions/runs/49112221569)
 
 ## Batas sekarang
 

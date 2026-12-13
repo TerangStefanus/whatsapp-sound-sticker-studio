@@ -28,4 +28,6 @@ Pada `f62d516`, empat XCTest lulus di iPhone Simulator. Tes mencakup klasifikasi
 
 Pada `25871f7`, kelima XCTest lulus, termasuk baca dan pindah item dari App Group. Workflow gagal pada perintah smoke check setelah Xcode mematikan simulator. Urutan kemudian diubah agar proses boot dan buka aplikasi berjalan sebelum XCTest. [Log verifikasi App Group](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/actions/runs/49111336518)
 
+Pada `3caa368`, kompilasi, peluncuran aplikasi, kelima XCTest dan pengunggahan artefak berhasil. Arsip Simulator terbaru berukuran 5.236.280 byte dan tersedia selama tujuh hari. [Run yang lulus](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/actions/runs/49112221569) · [Unduh artefak Simulator](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/actions/runs/49112221569/artifacts/16675986375)
+
 Pemilihan Studio dari Share Sheet TikTok, YouTube, Files atau Photos pada iPhone fisik menunggu build yang ditandatangani. Playback pack WhatsApp iOS dan ukuran build distribusi juga belum terverifikasi.
