@@ -6,3 +6,8 @@ auth/
 *.log
 /rust-media/target/
 /studio-media.wasm
+/ios/SoundStickerStudio.xcodeproj/
+/ios/build/
+/ios/App/Studio.entitlements
+/ios/ShareExtension/StudioShare.entitlements
+/ios/ShareExtension/Info.plist

@@ -1,0 +1,47 @@
+name: Verify iOS preview
+
+on:
+  push:
+    branches: [android-rust-preview]
+    paths:
+      - ios/**
+      - .github/workflows/ios-preview.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          cd ios
+          xcodegen generate
+      - name: Boot an iPhone simulator and test the app and extension
+        working-directory: ios
+        run: |
+          set -euo pipefail
+          device="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in reversed(d) if "iOS-" in k for x in d[k] if x["name"].startswith("iPhone")))')"
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          xcodebuild -project SoundStickerStudio.xcodeproj -scheme Studio \
+            -destination "platform=iOS Simulator,id=$device" -derivedDataPath build \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test
+          app=build/Build/Products/Debug-iphonesimulator/Studio.app
+          test -d "$app/PlugIns/StudioShare.appex"
+          xcrun simctl install "$device" "$app"
+          xcrun simctl launch "$device" com.soundstickerstudio.app
+      - name: Archive the Simulator build
+        run: |
+          ditto -c -k --keepParent ios/build/Build/Products/Debug-iphonesimulator/Studio.app Sound-Sticker-Studio-iOS-Simulator.zip
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: iOS-Simulator-preview
+          path: Sound-Sticker-Studio-iOS-Simulator.zip
+          if-no-files-found: error
+          retention-days: 7
