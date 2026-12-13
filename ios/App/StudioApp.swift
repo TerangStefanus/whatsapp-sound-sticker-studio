@@ -171,13 +171,16 @@ struct MediaPreview: View {
         Task {
             defer { rendering = false }
             do {
-                exported = try await exportClip(url, range: range)
+                exported = try await ClipExport.trim(url, range: range)
                 message = "Export ready."
             } catch { message = "Could not export this clip." }
         }
     }
 
-    private func exportClip(_ input: URL, range: CMTimeRange) async throws -> URL {
+}
+
+enum ClipExport {
+    static func trim(_ input: URL, range: CMTimeRange) async throws -> URL {
         guard let exporter = AVAssetExportSession(asset: AVURLAsset(url: input), presetName: AVAssetExportPresetMediumQuality),
               exporter.supportedFileTypes.contains(.mp4) else { throw IntakeError.unsupported }
         let output = FileManager.default.temporaryDirectory.appendingPathComponent("studio-\(UUID()).mp4")

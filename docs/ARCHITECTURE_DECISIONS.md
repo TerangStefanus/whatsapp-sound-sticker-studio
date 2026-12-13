@@ -15,3 +15,7 @@ Prasyarat store adalah menguji pack resmi. Scope pack resmi adalah menambahkan k
 ## ADR-004 · Perubahan yang perlu pemilik
 
 Tahan publikasi store, pengeluaran, pergantian signing produksi, lisensi proyek, harga dan penghapusan fitur legacy sampai ada persetujuan. Tidak ada SDK analytics, server konversi, atau payment account dalam milestone awal.
+
+## ADR-005 · Jalankan impor iOS dengan API bawaan
+
+Gunakan SwiftUI, Share Extension, App Group, dan AVFoundation untuk file, preview, dan trim. Pendekatan ini memungkinkan adopsi bertahap tanpa membawa runtime Android ke iOS. Konsekuensinya, dukungan codec mengikuti perangkat dan pipeline stiker masih perlu modul tersendiri. Pertahankan fixture format bersama saat pipeline tersebut dibangun.

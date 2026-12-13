@@ -45,6 +45,10 @@ If FFmpeg reports `CANNOT LINK EXECUTABLE` or `cannot locate symbol`, run `pkg u
 
 </details>
 
+### iPhone (development preview)
+
+The iOS build includes a file picker, media preview, MP4 trim and export, and **Share → Sound Sticker Studio**. This build targets the iPhone Simulator on a Mac. A physical iPhone requires a signed build. Sticker rendering and WhatsApp export are still in development. [iOS setup](ios/README.md)
+
 ### Windows (x64)
 
 1. Download the [Windows ZIP](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest/download/Sound-Sticker-Studio-Windows-x64.zip).

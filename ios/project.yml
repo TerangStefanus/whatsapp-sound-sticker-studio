@@ -55,7 +55,11 @@ targets:
   StudioTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [Tests]
+    sources:
+      - path: Tests
+        excludes: [tone-and-color.mp4]
+      - path: Tests/tone-and-color.mp4
+        buildPhase: resources
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

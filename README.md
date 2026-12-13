@@ -45,6 +45,10 @@ Kalau FFmpeg menampilkan `CANNOT LINK EXECUTABLE` atau `cannot locate symbol`, j
 
 </details>
 
+### iPhone (preview pengembangan)
+
+Versi iOS sudah punya pemilih file, pratinjau media, trim dan ekspor MP4, serta jalur **Share → Sound Sticker Studio**. Build ini ditujukan untuk iPhone Simulator di Mac. Instalasi pada iPhone fisik membutuhkan build bertanda tangan. Render stiker dan ekspor ke WhatsApp masih dalam pengembangan. [Panduan iOS](ios/README.md)
+
 ### Windows (x64)
 
 1. Unduh [ZIP Windows](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest/download/Sound-Sticker-Studio-Windows-x64.zip).

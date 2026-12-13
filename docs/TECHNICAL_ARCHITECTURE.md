@@ -18,6 +18,10 @@ Android mengirim intent ke Activity. `SharedMedia` hanya mengambil `content://` 
 
 URL hanya diklasifikasikan oleh `public/share.mjs`. Host di-allowlist, HTTPS divalidasi, identitas video diparse secara lokal. Studio tidak membuka URL untuk mengikuti redirect atau mengambil metadata. Copy halaman menampilkan kemampuan yang benar. Ini mempertahankan loopback dan menghindari jalur permintaan server ke alamat yang dikendalikan pengguna.
 
+## Jalur iOS
+
+SwiftUI menyediakan editor awal dan AVFoundation melakukan playback serta trim MP4 memakai codec yang tersedia di perangkat. Share Extension menyalin satu berkas dari `NSItemProvider` saat akses masih berlaku dan menyimpan metadata setelah salin berhasil. Aplikasi utama mengambil item dari App Group ke penyimpanan lokal. Direktori impor dikecualikan dari backup Apple. Tidak ada server, proses Node atau runtime FFmpeg yang dikemas dalam preview iOS.
+
 ## Batas dan langkah arsitektur selanjutnya
 
-Pindahkan kontrak impor ke format proyek berversi sebelum membangun library. Untuk iOS, evaluasi SwiftUI atau wrapper native dan media library yang dapat dilink sesuai aturan iOS. Jangan mengandalkan proses Node eksternal di iOS. Benchmark startup, render, memori dan ukuran sebelum memigrasikan bagian media lain ke Rust. Mesin konversi yang lebih kecil dan ekspor resmi perlu diterapkan dengan test format yang sama.
+Pindahkan kontrak impor ke format proyek berversi sebelum membangun library penuh. Benchmark startup, render, memori dan ukuran sebelum memigrasikan bagian media lain ke Rust. Mesin konversi yang lebih kecil dan ekspor resmi perlu diterapkan dengan test format yang sama. Jalur App Group memerlukan uji perangkat setelah signing tersedia.

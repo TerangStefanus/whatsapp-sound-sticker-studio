@@ -10,6 +10,7 @@
 | P1 | Ekspor lokal dan library | Belum ada library permanen. Mulai dari simpan WebP/Opus dan draf versi pertama dengan atomic write, metadata sumber dan penghapusan. |
 | P1 | Editor dasar | Crop, zoom, fokus heuristik, trim angka dan audio pengganti tersedia. Tambah timeline thumbnail, waveform, sinkronisasi preview dan volume. |
 | P1 | Pack dan editor meme | Pack lokal, stiker statis tanpa suara, teks, layer dasar, undo dan aset berlisensi. |
-| P2 | iOS dan desktop | Share Extension pada iOS dan jalur impor file desktop setelah kontrak impor stabil. Tidak ada implementasi iOS saat audit. |
+| P0 | Smart Share iOS | Pemilih file, kotak masuk Share Extension, preview dan trim MP4 tersedia pada preview awal. Lanjutkan uji Share Sheet App Group di iPhone yang ditandatangani, lalu render stiker dan ekspor pack. |
+| P2 | Desktop | Pertahankan smoke test Windows/macOS dan lanjutkan jalur impor desktop setelah kontrak impor stabil. |
 | P2 | Soundboard, batch dan AI lokal | Koleksi suara pribadi, batch, tracking atau caption berdasarkan hasil benchmark dan lisensi. |
 | P3 | Komunitas dan monetisasi | Tertunda sampai kualitas editor dan biaya operasional tervalidasi. |
