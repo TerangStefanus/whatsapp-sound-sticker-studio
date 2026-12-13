@@ -45,9 +45,11 @@ Kalau FFmpeg menampilkan `CANNOT LINK EXECUTABLE` atau `cannot locate symbol`, j
 
 </details>
 
-### iPhone (preview pengembangan)
+### iPhone dan iPhone Simulator
 
-Versi iOS sudah punya pemilih file, pratinjau media, trim dan ekspor MP4, serta jalur **Share → Sound Sticker Studio**. Build ini ditujukan untuk iPhone Simulator di Mac. Instalasi pada iPhone fisik membutuhkan build bertanda tangan. Render stiker dan ekspor ke WhatsApp masih dalam pengembangan. [Panduan iOS](ios/README.md)
+**iPhone fisik.** Unduhan untuk iPhone dan undangan TestFlight belum tersedia. Instalasi memerlukan build yang ditandatangani Apple.
+
+**iPhone Simulator di Mac.** Masuk ke GitHub, buka hasil build yang lulus, lalu pilih **Artifacts → iOS-Simulator-preview**. ZIP ini memuat versi pengembangan dengan pemilih file, pratinjau media, trim MP4, dan Share Extension. Render stiker dan ekspor ke WhatsApp masih dalam pengembangan. [Build Simulator](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/actions/workflows/ios-preview.yml?query=branch%3Aandroid-rust-preview) · [Panduan iOS](ios/README.md)
 
 ### Windows (x64)
 
