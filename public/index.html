@@ -24,6 +24,16 @@
     <div class="workspace">
       <section class="card editor" aria-labelledby="source-title">
         <div class="section-head"><h2 id="source-title">Source</h2><button id="clear" class="quiet" hidden>Clear source</button></div>
+        <details id="import-link" class="import-link">
+          <summary>Import from a share link</summary>
+          <form id="share-link-form">
+            <label for="share-link">TikTok or YouTube link</label>
+            <input id="share-link" type="text" inputmode="url" maxlength="4096" required>
+            <button type="submit">Check link</button>
+          </form>
+          <p id="share-result" class="muted" role="status" hidden></p>
+          <button id="share-browse" type="button" hidden>Choose local video</button>
+        </details>
         <div id="drop" class="drop">
           <span class="upload-icon" aria-hidden="true">↑</span>
           <strong>Drop media here</strong>

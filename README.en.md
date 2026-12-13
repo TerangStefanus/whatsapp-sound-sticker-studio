@@ -6,6 +6,8 @@
 
 A local app for Windows and macOS, with a preview APK for Android. Turn a video or image into a sound sticker and send it as one native WhatsApp sticker to your own **Message Yourself** chat.
 
+[Development documentation](docs/DEVELOPMENT_PROGRESS.md)
+
 ## Download and open
 
 Open the [desktop releases page](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest) and choose the ZIP for your computer under **Assets**. To test the latest changes, open the [desktop build results](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/actions/workflows/launchers.yml?query=branch%3Aandroid-rust-preview), choose a successful run, and download the ZIP for your computer under **Artifacts** while it is available.
@@ -15,6 +17,8 @@ Open the [desktop releases page](https://github.com/TerangStefanus/whatsapp-soun
 If you have access to the [Android draft release](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/tag/untagged-27a210e1ad62f6ce44df), download the **ARM64** APK under **Assets**, open the file on your phone, and install it. Open Studio from its app icon. The APK uses Android's file picker and processes videos on the phone.
 
 In the WhatsApp panel, Indonesian mobile numbers beginning with `08` or `8` automatically use `+62`. Tap **Get linking code**, then enter the code in **WhatsApp → Linked devices → Link a device → Link with phone number instead**. The APK stores its linked-device session on your phone and tries to reconnect when reopened.
+
+In the Smart Share development build, select a file in your gallery or file manager, tap **Share → Sound Sticker Studio**, and confirm the import. Sharing a TikTok or YouTube link shows the available source-specific options. Once you have the file, choose it in Studio or share it from your gallery. See the [test report and build status](docs/TESTING_REPORT.md) for feature availability.
 
 <details>
 <summary>Alternative Android setup for testing with Termux</summary>

@@ -6,6 +6,8 @@
 
 Aplikasi lokal untuk Windows dan macOS, dengan APK pratinjau untuk Android. Buat stiker bersuara dari video atau gambar, lalu kirim sebagai satu stiker WhatsApp ke chat **Message Yourself** milikmu.
 
+[Dokumentasi pengembangan](docs/DEVELOPMENT_PROGRESS.md)
+
 ## Unduh dan buka
 
 Buka [halaman rilis desktop](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/latest), lalu unduh ZIP untuk Windows atau Mac dari bagian **Assets**. Untuk menguji perubahan terbaru, buka [hasil build desktop](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/actions/workflows/launchers.yml?query=branch%3Aandroid-rust-preview), pilih proses yang lulus, lalu unduh ZIP yang sesuai dari bagian **Artifacts** selagi tersedia.
@@ -15,6 +17,8 @@ Buka [halaman rilis desktop](https://github.com/TerangStefanus/whatsapp-sound-st
 Jika kamu punya akses ke [draft rilis Android](https://github.com/TerangStefanus/whatsapp-sound-sticker-studio/releases/tag/untagged-27a210e1ad62f6ce44df), unduh APK **ARM64** dari **Assets**, buka file di HP, lalu instal. Setelah itu, buka Studio dari ikon aplikasi. APK memakai pemilih file Android dan memproses video di HP.
 
 Di bagian WhatsApp, nomor Indonesia yang dimulai dengan `08` atau `8` otomatis memakai kode `+62`. Ketuk **Get linking code**, lalu masukkan kodenya di **WhatsApp → Perangkat tertaut → Tautkan perangkat → Tautkan dengan nomor telepon**. APK menyimpan sesi perangkat tertaut di HP dan mencoba menyambung lagi saat dibuka.
+
+Di build pengembangan Smart Share, pilih file di galeri atau pengelola file, ketuk **Share → Sound Sticker Studio**, lalu konfirmasi impor. Kalau kamu membagikan tautan TikTok atau YouTube, Studio menunjukkan cara mendapatkan file lewat fitur sumber yang tersedia. Setelah filenya ada, pilih dari Studio atau bagikan dari galeri. Cek [laporan tes dan status build](docs/TESTING_REPORT.md) sebelum memakai fitur baru.
 
 <details>
 <summary>Alternatif Android untuk pengujian dengan Termux</summary>

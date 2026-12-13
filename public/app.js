@@ -1,3 +1,5 @@
+import { recognizeShare } from './share.mjs'
+
 const byId = id => document.getElementById(id)
 const source = byId('source-file')
 const audioFile = byId('audio-file')
@@ -87,7 +89,7 @@ function buttons() {
   byId('connect').hidden = active
   byId('link-number').hidden = !android || active
   byId('disconnect').hidden = !active
-  for (const id of ['connect', 'disconnect', 'delete', 'browse', 'replace', 'clear', 'focus', 'phone-number', 'request-code']) {
+  for (const id of ['connect', 'disconnect', 'delete', 'browse', 'replace', 'clear', 'focus', 'phone-number', 'request-code', 'share-browse']) {
     byId(id).disabled = busy || !token
   }
   for (const field of editInputs) field.disabled = busy || (field.id === 'start' && Boolean(project?.meta.staticImage))
@@ -262,7 +264,7 @@ function upload(file, target) {
   })
 }
 
-for (const id of ['browse', 'replace']) byId(id).onclick = () => source.click()
+for (const id of ['browse', 'replace', 'share-browse']) byId(id).onclick = () => source.click()
 source.onchange = () => {
   upload(source.files[0], 'source')
   source.value = ''
@@ -448,4 +450,44 @@ setInterval(async () => {
     if (before === revision) updateWhatsApp({ phase: 'error' })
   }
 }, 1500)
-void boot()
+const startup = boot()
+
+function showSharedLink(text) {
+  const provider = recognizeShare(text)
+  const messages = {
+    TikTok: 'TikTok link detected. Use Save video in TikTok if the creator allows it, then choose the saved file.',
+    YouTube: 'YouTube link detected. Choose a video file you have permission to use. For your own uploads, you can download it from YouTube Studio.',
+    'YouTube Shorts': 'YouTube Shorts link detected. Choose a video file you have permission to use. For your own uploads, use YouTube Studio.'
+  }
+  byId('import-link').open = true
+  byId('share-result').hidden = false
+  byId('share-result').textContent = messages[provider] || 'No supported TikTok or YouTube video link found. You can choose a local video.'
+  byId('share-browse').hidden = false
+}
+
+byId('share-link-form').onsubmit = event => {
+  event.preventDefault()
+  showSharedLink(byId('share-link').value)
+}
+window.addEventListener('studio-share', ({ detail }) => {
+  void startup.then(() => {
+    if (detail.type === 'text') showSharedLink(detail.value)
+    else if (detail.type === 'progress') notice('Importing shared media…')
+    else if (detail.type === 'error') notice(detail.value, true)
+    else if (detail.type === 'file') {
+      const { project: imported, name, audio } = detail.value
+      // A local tool may have completed by the time the native transfer reports back.
+      const apply = () => {
+        if (busy) { setTimeout(apply, 50); return }
+        void task('Opening shared media…', async () => {
+          project = imported
+          dirty = false
+          await showEditor(!audio, name)
+          showPreview(null)
+          notice('Shared media imported.')
+        })
+      }
+      apply()
+    }
+  })
+})

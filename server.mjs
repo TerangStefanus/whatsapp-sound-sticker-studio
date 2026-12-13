@@ -1,10 +1,12 @@
 import { createServer } from 'node:http'
 import { execFile } from 'node:child_process'
 import { randomBytes, timingSafeEqual } from 'node:crypto'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { createWriteStream } from 'node:fs'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { pipeline } from 'node:stream/promises'
 import { analyze, convert, editSettings, inputFormat, inspect } from './media.mjs'
 import { pairingNumber, SendError, WhatsApp } from './whatsapp.mjs'
 
@@ -22,6 +24,7 @@ const openUrl = android ? origin + '#' + token : origin
 const staticFiles = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+  '/share.mjs': ['share.mjs', 'text/javascript; charset=utf-8'],
   '/studio.css': ['studio.css', 'text/css; charset=utf-8'],
   '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
   '/icon-192.png': ['icon-192.png', 'image/png'],
@@ -60,6 +63,23 @@ async function json(req) {
   return JSON.parse((await readBody(req, 4096)).toString('utf8'))
 }
 
+async function writeUpload(req, path, limit) {
+  const declared = Number(req.headers['content-length'])
+  if (!Number.isInteger(declared) || declared <= 0 || declared > limit) {
+    throw new Error('File is empty or exceeds the upload limit.')
+  }
+  async function* checked() {
+    let total = 0
+    for await (const chunk of req) {
+      total += chunk.length
+      if (total > declared) throw new Error('Upload is too large.')
+      yield chunk
+    }
+    if (total !== declared) throw new Error('Upload was interrupted.')
+  }
+  await pipeline(checked(), createWriteStream(path, { flags: 'wx', mode: 0o600 }))
+}
+
 function view() {
   if (!project) return null
   const { meta, center, sidecar, media } = project
@@ -78,11 +98,10 @@ async function fileUpload(req, isAudio) {
   }
   if (isAudio && !project) throw new Error('Add an image or video first.')
   if (isAudio && project.meta.audioIndex !== undefined) throw new Error('The original video audio is already selected.')
-  const contents = await readBody(req, isAudio ? 25_000_000 : 100_000_000)
   const dir = await mkdtemp(join(tmpdir(), 'sound-sticker-'))
   const path = join(dir, 'source.' + ext)
   try {
-    await writeFile(path, contents, { mode: 0o600 })
+    await writeUpload(req, path, isAudio ? 25_000_000 : 100_000_000)
     const meta = await inspect(path, ext, isAudio)
     if (isAudio) {
       if (project.sidecar) await rm(project.sidecar.dir, { recursive: true, force: true })

@@ -49,7 +49,7 @@ $aligned = Join-Path $build 'aligned.apk'
 $apk = Join-Path (Get-Location) "dist/Sound-Sticker-Studio-Android-$Abi.apk"
 Invoke-Tool (Join-Path $tools 'aapt2.exe') @('compile','--dir',$res,'-o',$compiledRes)
 Invoke-Tool (Join-Path $tools 'aapt2.exe') @('link','-I',$platform,'-A',$assets,'--manifest','android/AndroidManifest.xml','-o',$raw,$compiledRes)
-Invoke-Tool (Join-Path $java 'bin/javac.exe') @('--release','8','-classpath',$platform,'-d',$classes,'android/StudioActivity.java')
+Invoke-Tool (Join-Path $java 'bin/javac.exe') @('--release','8','-classpath',$platform,'-d',$classes,'android/StudioActivity.java','android/SharedMedia.java')
 $bytecode = @(Get-ChildItem -Recurse -File -LiteralPath $classes -Filter '*.class' | ForEach-Object FullName)
 Invoke-Tool (Join-Path $tools 'd8.bat') (@('--min-api','29','--lib',$platform,'--output',$dex) + $bytecode)
 Invoke-Tool (Join-Path $java 'bin/jar.exe') @('--update','--file',$raw,'-C',$dex,'classes.dex','-C',$build,'lib')

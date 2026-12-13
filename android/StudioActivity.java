@@ -1,6 +1,7 @@
 package com.soundstickerstudio.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
@@ -26,8 +27,11 @@ import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
+import org.json.JSONObject;
 
 public final class StudioActivity extends Activity {
     private static final int PICK_MEDIA = 1;
@@ -36,6 +40,11 @@ public final class StudioActivity extends Activity {
     private ValueCallback<Uri[]> upload;
     private volatile Process server;
     private volatile boolean closed;
+    private final ExecutorService importWorker = Executors.newSingleThreadExecutor();
+    private SharedMedia pendingShare;
+    private boolean importing;
+    private String shareOrigin;
+    private String shareToken;
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -43,7 +52,73 @@ public final class StudioActivity extends Activity {
         message.setGravity(android.view.Gravity.CENTER);
         message.setText("Opening Sound Sticker Studio…");
         setContentView(message);
+        acceptShare(getIntent());
         new Thread(this::startStudio, "studio-runtime").start();
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        acceptShare(intent);
+    }
+
+    private void acceptShare(Intent intent) {
+        SharedMedia share = SharedMedia.receive(intent);
+        if (share == null) return;
+        // Keep URI grants on the Activity task, but do not replay the intent on recreation.
+        setIntent(new Intent(this, StudioActivity.class));
+        pendingShare = share;
+        deliverShare();
+    }
+
+    private void deliverShare() {
+        if (closed || shareOrigin == null || importing || pendingShare == null) return;
+        SharedMedia share = pendingShare;
+        pendingShare = null;
+        if (share.files.isEmpty()) {
+            shareEvent("text", JSONObject.quote(share.text));
+            return;
+        }
+        importing = true;
+        AlertDialog.Builder prompt = new AlertDialog.Builder(this).setTitle("Import shared media")
+            .setNegativeButton("Cancel", (dialog, which) -> finishShare())
+            .setOnCancelListener(dialog -> finishShare());
+        if (share.files.size() == 1) {
+            prompt.setMessage("Import this file into the editor? A shared image or video replaces the current source.")
+                .setPositiveButton("Import", (dialog, which) -> importFile(share.files.get(0)));
+        } else {
+            String[] choices = new String[share.files.size()];
+            for (int i = 0; i < choices.length; i++) choices[i] = "File " + (i + 1);
+            prompt.setTitle("Choose one shared file to import")
+                .setItems(choices, (dialog, which) -> importFile(share.files.get(which)));
+        }
+        prompt.show();
+    }
+
+    private void importFile(Uri uri) {
+        shareEvent("progress", "null");
+        importWorker.execute(() -> {
+            try {
+                JSONObject result = SharedMedia.upload(getContentResolver(), uri, getCacheDir(), shareOrigin, shareToken);
+                runOnUiThread(() -> { shareEvent("file", result.toString()); finishShare(); });
+            } catch (Exception error) {
+                String details = error instanceof SecurityException ? "The file permission expired. Share the file again."
+                    : error instanceof IOException && error.getMessage() != null && !error.getMessage().contains("/")
+                        ? error.getMessage() : "Could not import the shared file. Try choosing the file in Studio.";
+                runOnUiThread(() -> { shareEvent("error", JSONObject.quote(details)); finishShare(); });
+            }
+        });
+    }
+
+    private void finishShare() {
+        importing = false;
+        deliverShare();
+    }
+
+    private void shareEvent(String type, String json) {
+        if (studio == null || closed) return;
+        // Only plain JSON goes to the trusted loopback editor. No JavaScript interface is exported.
+        studio.evaluateJavascript("window.dispatchEvent(new CustomEvent('studio-share',{detail:{type:" +
+            JSONObject.quote(type) + ",value:JSON.parse(" + JSONObject.quote(json) + ")}}))", null);
     }
 
     private void startStudio() {
@@ -154,6 +229,13 @@ public final class StudioActivity extends Activity {
         studio.getSettings().setDomStorageEnabled(true);
         studio.getSettings().setAllowFileAccess(false);
         studio.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String loaded) {
+                if (shareOrigin == null && loaded.startsWith(origin + "/")) {
+                    shareOrigin = origin;
+                    shareToken = url.substring(url.indexOf('#') + 1);
+                    deliverShare();
+                }
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !request.getUrl().toString().startsWith(origin + "/");
             }
@@ -190,6 +272,7 @@ public final class StudioActivity extends Activity {
 
     @Override protected void onDestroy() {
         closed = true;
+        importWorker.shutdownNow();
         if (server != null) server.destroy();
         if (studio != null) studio.destroy();
         super.onDestroy();

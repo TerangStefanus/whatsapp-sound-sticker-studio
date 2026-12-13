@@ -55,7 +55,11 @@ aside { display: grid; gap: 17px; }
 .sliders, .trim { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
 label { display: grid; gap: 5px; color: #bfcec3; font-size: .8rem; }
 input[type="range"] { width: 100%; margin: 0; accent-color: #baf3a7; }
-input[type="number"], input[type="tel"] { width: 100%; padding: 8px; color: #eff9f1; border-radius: 7px; border: 1px solid #4a5c51; background: #101a14; }
+input[type="number"], input[type="tel"], #share-link { width: 100%; padding: 8px; color: #eff9f1; border-radius: 7px; border: 1px solid #4a5c51; background: #101a14; }
+.import-link { margin-bottom: 12px; }
+.import-link summary { cursor: pointer; color: #b3d2be; font-size: .88rem; }
+.import-link form { display: grid; gap: 8px; margin-top: 10px; }
+.import-link form button { justify-self: start; }
 output { font-size: .82rem; align-self: end; padding-bottom: 9px; color: #baf3a7; }
 #render { width: 100%; margin-top: 12px; }
 .result { min-height: 191px; padding: 15px; display: grid; place-items: center; text-align: center; border-radius: 10px; color: #b1c4b7; font-size: .85rem; background: #111a15; border: 1px solid #314438; }
